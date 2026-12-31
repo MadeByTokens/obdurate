@@ -1,0 +1,18 @@
+[
+  {
+    "name": "OBDex",
+    "url": "https://github.com/foerbsnavi/OBDex",
+    "license": "CC0 1.0",
+    "licenseFile": "codes/licenses/OBDex-CC0.txt",
+    "files": ["codes/short", "codes/details"],
+    "use": "Titles, causes and descriptions of the generic trouble codes, its own rating of how likely each cause is, and links to the original sources."
+  },
+  {
+    "name": "OBDb",
+    "url": "https://github.com/OBDb",
+    "license": "CC BY-SA 4.0",
+    "licenseFile": "cars/obdb/LICENSE-CC-BY-SA-4.0.txt",
+    "files": ["cars/obdb"],
+    "use": "How to read more values from Toyota-family, Honda, Subaru and Mazda cars, checked against the replies its members recorded."
+  }
+]

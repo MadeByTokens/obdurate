@@ -1,0 +1,1 @@
+{"U0901":["Invalid Data from Ion Sense Module",[["high","Software of the engine controller or ion sense module (update available)"],["medium","Disturbed data line, for example from ignition interference or a poor ground"],["low","Ion sense module internally faulty"]]]}

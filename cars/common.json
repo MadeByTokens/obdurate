@@ -1,0 +1,20 @@
+{
+  "about": "Standard OBD-II values that every make shares.",
+  "modules": {
+    "7DF": {"name": "Engine (standard codes)"},
+    "7E0": {"name": "Engine"}
+  },
+  "values": [
+    {"id": "engine.rpm", "name": "Engine speed", "module": "7E0", "read": "010C", "length": 2, "scale": 0.25, "offset": 0, "unit": "rpm", "decimals": 0},
+    {"id": "car.speed", "name": "Speed", "module": "7E0", "read": "010D", "length": 1, "scale": 1, "offset": 0, "unit": "km/h", "decimals": 0},
+    {"id": "engine.coolant", "name": "Coolant", "module": "7E0", "read": "0105", "length": 1, "scale": 1, "offset": -40, "unit": "°C", "decimals": 0},
+    {"id": "engine.intake", "name": "Intake air", "module": "7E0", "read": "010F", "length": 1, "scale": 1, "offset": -40, "unit": "°C", "decimals": 0},
+    {"id": "engine.throttle", "name": "Throttle", "module": "7E0", "read": "0111", "length": 1, "scale": 0.39215686274509803, "offset": 0, "unit": "%", "decimals": 0},
+    {"id": "engine.trim.short", "name": "Short fuel trim", "module": "7E0", "read": "0106", "length": 1, "scale": 0.78125, "offset": -100, "unit": "%", "decimals": 1},
+    {"id": "engine.trim.long", "name": "Long fuel trim", "module": "7E0", "read": "0107", "length": 1, "scale": 0.78125, "offset": -100, "unit": "%", "decimals": 1},
+    {"id": "engine.trim.long2", "name": "Long fuel trim, bank 2", "module": "7E0", "read": "0109", "length": 1, "scale": 0.78125, "offset": -100, "unit": "%", "decimals": 1},
+    {"id": "engine.airflow", "name": "Air flow", "module": "7E0", "read": "0110", "length": 2, "scale": 0.01, "offset": 0, "unit": "g/s", "decimals": 1},
+    {"id": "engine.voltage", "name": "Module voltage", "module": "7E0", "read": "0142", "length": 2, "scale": 0.001, "offset": 0, "unit": "V", "decimals": 1}
+  ],
+  "guides": "guides/common"
+}

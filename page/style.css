@@ -1,0 +1,60 @@
+:root { color-scheme: light dark; --bad: #b91c1c; }
+@media (prefers-color-scheme: dark) { :root { --bad: #f87171; } }
+html { scroll-padding-bottom: 9rem; }
+body { font: 17px/1.4 system-ui, sans-serif; max-width: 40rem; margin: 0 auto; padding: 1rem; }
+/* Until the words of the first screen were typed. */
+body.locked > :not(#gate), body:not(.locked) > #gate { display: none; }
+h1 { font-size: 1.5rem; margin: 0; }
+p { margin: .7rem 0; }
+#always { font-size: .9rem; }
+h1 img { display: block; width: 100%; max-width: 17rem; height: auto; margin: 0 auto; }
+h2 { font-size: 1.1rem; margin: 1.2rem 0 .5rem; }
+button { font: inherit; padding: .75rem 1rem; margin: 0 .3rem .5rem 0; }
+progress { width: 100%; }
+#demo { border: 2px dashed #7c3aed; border-radius: 8px; padding: .6rem; }
+#notice { font-weight: 600; border: 2px solid #d97706; border-radius: 8px; padding: .6rem; }
+/* What the app is doing, and Stop: always in sight, at the bottom of the screen. */
+#job { position: sticky; bottom: 0; margin: 1.5rem -1rem 0; padding: .6rem 1rem; border-top: 1px solid #8888;
+  background: Canvas; max-height: 50vh; overflow: auto; }
+#job > * { margin: 0 0 .4rem; }
+#job.waiting { max-height: 85vh; }
+#countdown:not([hidden]) { display: flex; align-items: center; gap: .8rem; }
+#seconds { flex: none; min-width: 4rem; font-size: 1.8rem; font-variant-numeric: tabular-nums; }
+#job:not(.running) progress, #stop:disabled { display: none; }
+#status { font-weight: 600; }
+#top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: 0 0 .5rem; }
+#top p { margin: 0; }
+#languageRow { margin-left: auto; white-space: nowrap; }
+/* Near the top, and its buttons always in sight: the bars of some phone browsers cover the bottom of the page. */
+dialog { box-sizing: border-box; width: calc(100% - 2rem); max-width: 32rem; max-height: 74vh; overflow: auto; margin: 1rem auto auto;
+  border: 0; border-radius: 12px; padding: 1.25rem 1.25rem 0; }
+dialog .actions { position: sticky; bottom: 0; margin: 0; padding: .6rem 0; background: Canvas; }
+dialog:not([open]) { display: none; }
+dialog::backdrop { background: #000a; }
+dialog h2 { margin-top: 0; }
+dialog p { margin: .5rem 0; }
+dialog button { margin-bottom: 0; }
+table { border-collapse: collapse; width: 100%; }
+td { padding: .3rem 0; border-bottom: 1px solid #8884; }
+td + td { text-align: right; font-variant-numeric: tabular-nums; }
+.code { margin: .6rem 0; }
+.explain { margin: .3rem 0; }
+summary { cursor: pointer; padding: .6rem 0; }
+.explain ul { margin: .2rem 0 .6rem; padding-left: 1.2rem; }
+.bad { color: var(--bad); font-weight: 600; }
+select, input { font: inherit; padding: .4rem; min-height: 2.75rem; box-sizing: border-box; max-width: 100%; }
+input[type=text] { width: 100%; }
+input[type=checkbox] { width: 1.6rem; min-height: 1.6rem; vertical-align: middle; }
+#guide, #note { border: 2px solid #0f766e; border-radius: 12px; padding: 0 1rem .75rem; margin: 1rem 0; }
+#guide .result { font-size: 1.15rem; font-weight: 600; }
+#guide .possible { margin-bottom: 0; }
+#guide .possible + .result { margin-top: .2rem; }
+#guide .path { padding-left: 1.2rem; font-size: .9rem; }
+#guide .warn, #always, #fastPanel .warn, .explain .warn, #cleared .warn { border-left: 4px solid #d97706; padding-left: .6rem; }
+textarea { font: inherit; width: 100%; box-sizing: border-box; }
+.alert td { font-weight: 600; }
+.alert td + td { color: var(--bad); }
+.old { opacity: .55; }
+.changes { display: block; font-size: .8rem; opacity: .75; }
+pre { font: 12px/1.4 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere;
+      border: 1px solid #8886; border-radius: 8px; padding: .6rem; max-height: 16rem; overflow: auto; }

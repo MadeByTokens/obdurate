@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- The browser itself enforces this: only this site's own files run, and the page can load from or send to no other site. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Reads a car's trouble codes over a Bluetooth OBD-II adapter, explains them, and shows possible checks to discuss with an expert.">
+<link rel="alternate" type="text/markdown" href="llms.txt" title="For AI agents">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex, nofollow">
+<title>obdurate</title>
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="img/icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="stylesheet" href="page/style.css">
+<!-- Everything the start needs is listed here, so that it is downloaded at the same time: because of the
+     policy above, Chrome does not look ahead for files further down. -->
+<link rel="preload" as="fetch" crossorigin href="cars/common.json">
+<link rel="preload" as="fetch" crossorigin href="cars/index.json">
+<link rel="preload" as="fetch" crossorigin href="lang/index.json">
+<script type="module" src="lang.js"></script>
+<script type="module" src="obd-ble.js"></script>
+<script type="module" src="messages.js"></script>
+<script type="module" src="scan.js"></script>
+<script type="module" src="clear.js"></script>
+<script type="module" src="live.js"></script>
+<script type="module" src="cars.js"></script>
+<script type="module" src="guides.js"></script>
+<script type="module" src="code-texts.js"></script>
+<script type="module" src="cleared.js"></script>
+<script type="module" src="note.js"></script>
+<script type="module" src="session.js"></script>
+<script type="module" src="vin.js"></script>
+<script type="module" src="ai.js"></script>
+<script type="module" src="page/element.js"></script>
+<script type="module" src="page/translate.js"></script>
+<script type="module" src="page/language.js"></script>
+<script type="module" src="page/gate.js"></script>
+<script type="module" src="page/store.js"></script>
+<script type="module" src="page/codes.js"></script>
+<script type="module" src="page/panel.js"></script>
+<script type="module" src="page/live-table.js"></script>
+<script type="module" src="page/guide.js"></script>
+<script type="module" src="page/fast.js"></script>
+<script type="module" src="page/credits.js"></script>
+<script type="module" src="page/sharing.js"></script>
+<script type="module" src="page/note.js"></script>
+<script type="module" src="page/cleared.js"></script>
+<script type="module" src="page/archive.js"></script>
+<script type="module" src="page/sessions.js"></script>
+<script type="module" src="page/offline.js"></script>
+<script type="module" src="page/agent.js"></script>
+<script type="module" src="page/car.js"></script>
+<script type="module" src="page/clear.js"></script>
+<script type="module" src="page/record.js"></script>
+<script type="module" src="page/make.js"></script>
+<script type="module" src="page/now.js"></script>
+<script type="module" src="page/summary.js"></script>
+<script type="module" src="page/app.js"></script>
+</head>
+<body class="locked">
+<!-- Shown until page/gate.js removes "locked". In English only, like the source code it points to. -->
+<main id="gate">
+<h1><img src="img/header.svg" alt="obdurate" width="1200" height="320"></h1>
+<p id="gateLoading">Loading…</p>
+<form id="gateForm" hidden>
+<p><strong>This is an unfinished personal project for people who can read its source code. It is not offered for general use.</strong></p>
+<p>It comes without any warranty, it can be wrong, and any use can disturb or damage a car.</p>
+<p><label for="gateWords">To continue, type the words you find in the <a href="https://github.com/MadeByTokens/obdurate">source code</a>, where the commands sent to the car are listed:</label></p>
+<input id="gateWords" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+<p><button>Continue</button></p>
+<p id="gateNote" role="status"></p>
+</form>
+</main>
+<dialog id="terms" aria-labelledby="termsTitle">
+<h2 id="termsTitle" data-t>Before you start</h2>
+<p data-t><strong>No warranty.</strong> This free tool can be wrong or miss faults, and any use could disturb or damage your car.</p>
+<p data-t>It never tells you that a car is safe to drive, and it does not replace a qualified mechanic. <strong>Never use the phone while driving.</strong></p>
+<p data-t>You decide what to do with your car, and you are responsible for it. To the extent the law allows, the authors are not liable for any damage or loss.</p>
+<details>
+<summary data-t>More about the risks and your VIN</summary>
+<p data-t><strong>Any use can cause trouble.</strong> Reading, scanning or clearing through the diagnostic port could disturb or damage the car's electronics.</p>
+<p data-t>Clearing codes can turn off warnings without fixing the problem.</p>
+<p data-t><strong>Driving adds risk.</strong> A device in the diagnostic port puts extra traffic on the car's network, and some cars have reacted with warning lights or trouble with how they drive. Record a drive only if you know what you are doing, and never use the phone while driving. If the car behaves strangely, park safely and unplug the adapter.</p>
+<p data-t><strong>Keep your VIN private.</strong> The VIN identifies your car, and saved files contain it. Do not give it to strangers or post it. When you share a file, the app offers to take it out.</p>
+</details>
+<form method="dialog" class="actions"><button autofocus data-t>I understand</button></form>
+</dialog>
+<dialog id="vinChoice" aria-labelledby="vinTitle">
+<h2 id="vinTitle" data-t>This file can identify your car</h2>
+<p data-t>The VIN and the serial numbers of the car's modules identify your car. Do not give them to strangers, and do not post them in public. You decide.</p>
+<p><label><input type="checkbox" checked autocomplete="off"> <span data-t>Leave out my VIN</span></label></p>
+<p><label><input type="checkbox" checked autocomplete="off"> <span data-t>Leave out the serial numbers of the car's modules, where the app recognizes them.</span></label></p>
+<p data-t>What you leave out is also taken out of the car's raw answers, wherever the app can recognize it. The rest of the data stays the same.</p>
+<p class="actions"><button type="button" autofocus data-t>Continue</button>
+<button type="button" data-t>Cancel</button></p>
+</dialog>
+<div id="top">
+<p id="tryDemo"><a href="?demo" data-t>No adapter? Try a demo car</a></p>
+<p id="languageRow"><label><span aria-hidden="true">🌐</span> <select id="language" aria-label="Language"></select></label></p>
+</div>
+<h1><img src="img/header.svg" alt="obdurate" width="1200" height="320"></h1>
+<p id="demo" hidden><strong data-t>Demo car: nothing here is real, and nothing is kept.</strong> <a href="./" data-t>Leave the demo</a></p>
+<p data-t>Reads everything the car will tell it. The only command it has for changing something clears a module's stored codes, when you ask.</p>
+<p data-t><strong>Use this page only while parked.</strong> To record a drive, start recording before you set off and do not touch the phone until you have parked again. Set Auto-Lock to Never and keep this page open.</p>
+
+<p id="newVersion" role="status" hidden><span data-t>A new version of the app is ready.</span> <button type="button" id="reload" data-t>Use it now</button></p>
+<p><button type="button" id="fast" aria-expanded="false" aria-controls="fastPanel" data-t>My car broke down: fast diagnostic</button></p>
+<section id="fastPanel" aria-labelledby="fastTitle" hidden>
+<h2 id="fastTitle" data-t>Fast diagnostic</h2>
+<p class="warn" data-t><strong>What road safety organizations say:</strong> hazard lights on, and stop as far from traffic as possible. If it is safe, get out on the side away from traffic and wait behind a barrier. If it is not safe to get out, stay in with your seat belt on. In danger? Call the emergency number.</p>
+<p data-t>What happened? The questions also work without the adapter.</p>
+<div id="fastChoices"></div>
+<p><small data-t>These are hints, not proof, and never say that the car is safe to drive. The app cannot see a flat tire, a leak or most mechanical damage. Safety advice from:</small> <small><a href="https://www.qld.gov.au/transport/vehicle-safety/crashes-and-breakdowns/breakdown-safety" target="_blank" rel="noopener noreferrer">Queensland Government</a>, <a href="https://cluballiance.aaa.com/the-extra-mile/advice/car/staying-safe-when-your-car-breaks-down" target="_blank" rel="noopener noreferrer">AAA</a></small></p>
+<button type="button" id="fastClose" data-t>Close</button>
+</section>
+
+<h2 data-t>1. Trouble codes (ignition on, engine off)</h2>
+<p class="warn" id="always" data-t><strong>You decide, at your own risk, together with an expert.</strong> What this page shows can be wrong or incomplete, and cars differ: yours may not react as expected. Nothing here is a recommendation. Only an expert who has examined the car can say what is wrong with it and whether it is safe to drive.</p>
+<button id="check" data-t>Check codes</button>
+<button id="wasCleared" data-t>Were they cleared recently?</button>
+<section id="cleared" aria-live="polite" hidden></section>
+<table id="codes"></table>
+<section id="guide" aria-live="polite" hidden></section>
+<p><button id="writeNote" hidden data-t>Write a note for the workshop</button></p>
+<section id="note" aria-labelledby="noteTitle" hidden>
+<h2 id="noteTitle" data-t>Note for the workshop</h2>
+<p data-t>It says what the car reports and what to ask for before you pay. Change what you like: nothing is sent until you choose how and to whom.</p>
+<p><label><span data-t>Language of the note</span> <select id="noteLanguage"></select></label></p>
+<textarea id="noteText" rows="16" aria-label="Note for the workshop" data-t-attr="aria-label"></textarea>
+<p id="noteVinRow"><label><input type="checkbox" id="noteVin"> <span data-t>Add my VIN</span></label><br>
+<small data-t>Only for a workshop you chose and trust, never for strangers. A workshop can read the VIN from the car itself.</small></p>
+<p id="noteStatus" role="status"></p>
+<button id="noteShare" data-t>Share</button>
+<button id="noteEmail" data-t>Email</button>
+<button id="noteCopy" data-t>Copy</button>
+<button id="noteClose" data-t>Close</button>
+</section>
+
+<details>
+<summary data-t>How this app works, on iPhone and Android</summary>
+<p data-t>This page talks to a Bluetooth LE OBD-II adapter (ELM327 compatible) plugged into the car's diagnostic port. It asks the car's modules for their data and keeps the answers on this phone. There is no account and no server: nothing leaves the phone until you share the file. Internet is needed only to open the page, and not even for that once you have tapped Get ready for no internet, if your browser can keep a copy.</p>
+<p data-t><strong>iPhone and iPad</strong></p>
+<ol>
+<li data-t>Safari and Chrome on iOS cannot use Bluetooth from a web page. Install <a href="https://apps.apple.com/app/webble/id1193531073">WebBLE</a> (a paid app) and open this page in it.</li>
+<li data-t>Set Settings &gt; Display &amp; Brightness &gt; Auto-Lock to Never while you use it.</li>
+</ol>
+<p data-t><strong>Android</strong></p>
+<ol>
+<li data-t>Open this page in Chrome. No extra app is needed.</li>
+<li data-t>Turn on Bluetooth and allow Chrome to find nearby devices. Older Android versions ask for location instead.</li>
+<li data-t>If Share file does not work, use Download file.</li>
+</ol>
+<p data-t><strong>Then, on both</strong></p>
+<ol>
+<li data-t>Plug in the adapter, turn the ignition on, and close other OBD apps.</li>
+<li data-t>Do not pair the adapter in the phone's settings. Tap a button on this page and pick the adapter from the list. If it shows two names, choose the one with "iOS" or "BLE" in it.</li>
+<li data-t>Check codes takes seconds. A first full scan takes several minutes; if it stops, tap Continue scan.</li>
+<li data-t>Save the results with Share file or Download file. Do not send your VIN to strangers: leave it ticked to take it out.</li>
+</ol>
+<p data-t>Whether it works also depends on your phone, browser, adapter and car.</p>
+</details>
+
+<details>
+<summary data-t>How to check a fault with a drive</summary>
+<ol>
+<li data-t><strong>Parked, ignition on, engine off:</strong> tap Check codes, then Clear the module you want to test. If a code comes straight back, the module still reports the fault.</li>
+<li data-t><strong>Start the engine</strong>, outdoors. Tap Record live values and check that the numbers change.</li>
+<li data-t><strong>Drive</strong> only if an expert has confirmed that the car is safe to drive, and do not touch the phone.</li>
+<li data-t><strong>Park</strong> and tap Stop. Switch the engine off and the ignition back on, then tap Check codes.</li>
+<li data-t><strong>Repeat</strong> for any other module. After clearing the airbag module of a Toyota-family car, also wait 60 seconds with the ignition on before Check codes.</li>
+<li data-t><strong>Share the file.</strong></li>
+</ol>
+<p data-t>Check codes and recording also work with the engine running. Clear is meant for the engine off, and warns you otherwise.</p>
+<p data-t>Can a plugged-in device cause trouble? Yes. In 2018 a US repair organization, NASTF, passed on information from Kia that devices left in the diagnostic port can cause drivability problems and make diagnosis harder: <a href="https://www.repairerdrivennews.com/2018/10/22/nastf-having-issues-with-a-vehicle-check-for-third-party-obd-ii-dongles/">read the article</a>. Unplug the adapter when you are done.</p>
+</details>
+
+<details id="options">
+<summary data-t>Car make, name, notes, and use without internet</summary>
+<p><label for="name" data-t>Experiment name (optional)</label><br>
+<input id="name" type="text" maxlength="60" autocomplete="off" placeholder="e.g. cold start, highway" data-t-attr="placeholder"></p>
+<p><label for="notes" data-t>Notes (optional)</label><br>
+<textarea id="notes" rows="2" placeholder="e.g. rattles when cold, new battery in May" data-t-attr="placeholder"></textarea></p>
+<p><label><span data-t>Car make</span> <select id="make"><option value="" data-t>Automatic (from the VIN)</option></select></label></p>
+<p><button type="button" id="getReady" data-t>Get ready for no internet</button><br>
+<small data-t>No signal where the car is? Tap this first, at home. It downloads all makes and what is known about the codes (3 MB, less over the air). Only the longer details of the codes still need internet.</small></p>
+<p id="offlineNote" role="status" hidden></p>
+</details>
+
+<h2 data-t>2. What the car says now (ignition on)</h2>
+<button id="now" data-t>Show warnings and sensors</button>
+<p id="nowTime" hidden></p>
+<table id="nowRows"></table>
+
+<h2 data-t>3. Full scan (ignition on, engine off)</h2>
+<button id="scan" data-t>Start scan</button>
+<label id="searchRow" hidden><input type="checkbox" id="search"> <span data-t>Search for new modules again (slower)</span></label>
+<button id="fresh" hidden data-t>Start a new session</button>
+<h2 data-t>4. Live recording (parked or driving)</h2>
+<button id="live" data-t>Record live values</button>
+<table id="values"></table>
+
+<h2 data-t>5. Save the results</h2>
+<button id="share" data-t>Share file</button>
+<button id="download" data-t>Download file</button>
+<button id="copy" data-t>Copy</button>
+<p id="summary"></p>
+<p><button id="copyAi" data-t>Copy for an AI</button><br>
+<label><input type="checkbox" id="aiNoVin" checked autocomplete="off"> <span data-t>Leave out my VIN. Its first 11 characters stay: they tell the model and year, not which car is yours.</span></label><br>
+<label><input type="checkbox" id="aiNoSerials" checked autocomplete="off"> <span data-t>Leave out the serial numbers of the car's modules, where the app recognizes them.</span></label><br>
+<small data-t>The VIN and the serial numbers identify your car. Without the ticks, whoever gets the text can read them, and so can an AI agent that you let use this page. You decide.</small><br>
+<small data-t>Everything that was read, with your notes and a question, to paste into an AI chat. The AI's company receives what you paste. An AI can be wrong, and sound sure: check before you pay or touch anything.</small><br>
+<small id="agentNote" hidden data-t>Your browser lets AI agents use this page. An agent you start can read the same text, but it gets no tool to clear codes.</small></p>
+<p><small data-t>The saved data contains your VIN, and can contain serial numbers. Do not give them to strangers: when you tap a button, you choose whether they are left out. Nothing is uploaded; it stays on this phone until you share it.</small></p>
+
+<section id="sessionsPart">
+<h2 data-t>6. Earlier sessions</h2>
+<p data-t>A session is one scan or drive with its codes, checks and notes. Starting a new one keeps the old one here, on this phone. The browser can delete it when space runs low, so save what matters as a file.</p>
+<table id="sessions"></table>
+<p><label><span data-t>Open a saved file</span><br><input id="openFile" type="file" accept=".json,application/json"></label></p>
+</section>
+
+<p><button id="showTerms" data-t>Warranty and responsibility</button></p>
+<p><small data-t>Copyright © 2026 MadeByTokens. Free software under the <a href="LICENSE">GNU AGPL 3.0</a>: <a href="https://github.com/MadeByTokens/obdurate">source code</a>.</small></p>
+
+<details>
+<summary data-t>Credits</summary>
+<p data-t>This app uses the work of these projects. Thank you!</p>
+<ul id="credits"></ul>
+</details>
+
+<details><summary data-t>Log</summary><pre id="log"></pre></details>
+
+<div id="job">
+<p id="notice" role="alert" hidden></p>
+<p id="status" role="status" data-t>Loading…</p>
+<div id="countdown" hidden><strong id="seconds" role="timer"></strong> <span id="why" role="status"></span></div>
+<progress id="bar" max="1" value="0" aria-label="Progress" data-t-attr="aria-label"></progress>
+<button id="stop" disabled data-t>Stop</button>
+<button id="skip" hidden data-t>Skip the wait</button>
+</div>
+</body>
+</html>

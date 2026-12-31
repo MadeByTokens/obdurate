@@ -1,0 +1,22 @@
+{
+  "Engine, newer models": "Motor, modelos mais novos",
+  "Transmission, newer models": "Transmissão, modelos mais novos",
+  "ABS / stability": "ABS / estabilidade",
+  "Tire pressure": "Pressão dos pneus",
+  "Front right wheel speed": "Velocidade da roda dianteira direita",
+  "Front left wheel speed": "Velocidade da roda dianteira esquerda",
+  "Rear right wheel speed": "Velocidade da roda traseira direita",
+  "Rear left wheel speed": "Velocidade da roda traseira esquerda",
+  "Roughness (misfire) count, cylinder 1": "Irregularidades (falhas) contadas, cilindro 1",
+  "Roughness (misfire) count, cylinder 2": "Irregularidades (falhas) contadas, cilindro 2",
+  "Roughness (misfire) count, cylinder 3": "Irregularidades (falhas) contadas, cilindro 3",
+  "Roughness (misfire) count, cylinder 4": "Irregularidades (falhas) contadas, cilindro 4",
+  "12 V battery, at its sensor": "Bateria de 12 V, no sensor dela",
+  "12 V battery, charge left": "Bateria de 12 V, carga restante",
+  "Transmission fluid temperature": "Temperatura do fluido da transmissão",
+  "Distance stored in the engine computer": "Distância guardada no computador do motor",
+  "Front left tire pressure (BRZ: rear left)": "Pressão do pneu dianteiro esquerdo (BRZ: traseiro esquerdo)",
+  "Front right tire pressure (BRZ: rear right)": "Pressão do pneu dianteiro direito (BRZ: traseiro direito)",
+  "Rear right tire pressure (BRZ: front right)": "Pressão do pneu traseiro direito (BRZ: dianteiro direito)",
+  "Rear left tire pressure (BRZ: front left)": "Pressão do pneu traseiro esquerdo (BRZ: dianteiro esquerdo)"
+}

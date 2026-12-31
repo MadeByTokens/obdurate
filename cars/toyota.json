@@ -1,0 +1,27 @@
+{
+  "more": "obdb/toyota",
+  "modules": {
+    "7B0": {"name": "ABS / stability"},
+    "780": {"name": "Airbag", "clearWait": 60},
+    "784": {"name": "Airbag, second address", "sameAs": "780"},
+    "7A1": {"name": "Power steering"},
+    "7C0": {"name": "Instrument panel"},
+    "7C2": {"name": "Instrument panel, second address", "sameAs": "7C0"},
+    "7C4": {"name": "Air conditioning"}
+  },
+  "values": [
+    {"id": "wheel.fault.FR", "name": "Front right wheel sensor", "module": "7B0", "read": "21BE", "size": 4, "bits": [0, 20], "on": "CIRCUIT FAULT", "off": "No fault reported", "alert": true, "panel": true, "often": true, "record": true},
+    {"id": "wheel.fault.FL", "name": "Front left wheel sensor", "module": "7B0", "read": "21BE", "size": 4, "bits": [1, 21], "on": "CIRCUIT FAULT", "off": "No fault reported", "alert": true, "panel": true, "often": true, "record": true},
+    {"id": "wheel.fault.RR", "name": "Rear right wheel sensor", "module": "7B0", "read": "21BE", "size": 4, "bits": [2, 22], "on": "CIRCUIT FAULT", "off": "No fault reported", "alert": true, "panel": true, "often": true, "record": true},
+    {"id": "wheel.fault.RL", "name": "Rear left wheel sensor", "module": "7B0", "read": "21BE", "size": 4, "bits": [3, 23], "on": "CIRCUIT FAULT", "off": "No fault reported", "alert": true, "panel": true, "often": true, "record": true},
+    {"id": "wheel.speed.FR", "name": "Front right wheel speed", "module": "7B0", "read": "2103", "size": 4, "byte": 0, "length": 1, "scale": 1.28, "unit": "km/h", "record": true},
+    {"id": "wheel.speed.FL", "name": "Front left wheel speed", "module": "7B0", "read": "2103", "size": 4, "byte": 1, "length": 1, "scale": 1.28, "unit": "km/h", "record": true},
+    {"id": "wheel.speed.RR", "name": "Rear right wheel speed", "module": "7B0", "read": "2103", "size": 4, "byte": 2, "length": 1, "scale": 1.28, "unit": "km/h", "record": true},
+    {"id": "wheel.speed.RL", "name": "Rear left wheel speed", "module": "7B0", "read": "2103", "size": 4, "byte": 3, "length": 1, "scale": 1.28, "unit": "km/h", "record": true},
+    {"id": "light.abs", "name": "ABS warning light", "module": "7B0", "read": "213D", "size": 2, "bits": [0], "on": "ON", "off": "Off", "alert": true, "panel": true},
+    {"id": "light.brake", "name": "Red brake light", "module": "7B0", "read": "213D", "size": 2, "bits": [1], "on": "ON", "off": "Off", "alert": true, "panel": true},
+    {"id": "brake.parking", "name": "Parking brake", "module": "7B0", "read": "211F", "size": 1, "bits": [1], "on": "Applied", "off": "Released", "alert": false, "panel": true},
+    {"id": "brake.fluid", "name": "Brake fluid switch", "module": "7B0", "read": "211D", "size": 1, "bits": [1], "on": "LOW", "off": "Not low (check the tank too: not confirmed on every car)", "alert": true, "panel": true}
+  ],
+  "guides": "guides/toyota"
+}

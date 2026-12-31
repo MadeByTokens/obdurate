@@ -1,0 +1,112 @@
+import test from 'node:test';
+import assert from 'node:assert';
+import { carFile } from './texts.js';
+import { createStore } from '../page/store.js';
+import { codeHistory } from '../page/codes.js';
+import { buildProfile } from '../cars.js';
+const profile = buildProfile(carFile('common'), carFile('toyota'));
+
+function fakeStorage(items = {}) {
+  return {
+    items, full: false,
+    getItem: (key) => (key in items ? items[key] : null),
+    setItem(key, value) { if (this.full) throw new Error('QuotaExceededError'); items[key] = value; },
+  };
+}
+
+test('the store keeps a scan between visits', () => {
+  const storage = fakeStorage();
+  const store = createStore(storage);
+  store.state.entries.push({ target: '7E0', cmd: '0100' });
+  assert.equal(store.save(), true);
+  assert.equal(createStore(storage).state.entries.length, 1);
+});
+
+test('damaged and older saves still open', () => {
+  assert.deepEqual(createStore(fakeStorage({ 'obdurate-scan': '{broken' })).state.entries, []);
+  const damaged = fakeStorage({ 'obdurate-scan': '{"entries":[{"cmd":5}]}' });
+  assert.deepEqual(createStore(damaged).state.entries, []);
+  assert.match(damaged.items['obdurate-scan-damaged'], /5/);
+  const old = JSON.stringify({ entries: [], live: [], events: [] });
+  assert.deepEqual(createStore(fakeStorage({ 'obdurate-scan': old })).state.checks, []);
+});
+
+test('starting over works with full storage, and keeps checks and modules', () => {
+  const storage = fakeStorage();
+  const store = createStore(storage);
+  Object.assign(store.state, { finished: 'x', modules: ['7E0'], checks: [{ codes: {} }], live: [[1, '0C', '00']] });
+  storage.full = true;
+  assert.equal(store.save(), false);
+  store.startOver();
+  assert.deepEqual([store.state.live.length, store.state.checks.length], [0, 1]);
+  storage.full = false;
+  Object.assign(store.state, { finished: 'x', modules: ['7E0'] });
+  store.startOver();
+  assert.deepEqual(createStore(storage).knownModules(), ['7E0']);
+});
+
+test('code history: gone, active, past, and what can be cleared', () => {
+  const check = (t, codes, active) => ({ t, codes, active });
+  const history = codeHistory({ started: 0, entries: [], checks: [
+    check(1, { '7C4': ['B1412', 'B1421'], '780': ['B1000'], '784': ['B1000'], '7DF': ['P0171'], '7E0': [] }, { '780': [], '7C4': null }),
+    check(2, { '7C4': ['B1421'] }, { '7C4': ['B1421'] }),
+  ] }, profile);
+  const of = (target) => history.find((h) => h.target === target);
+  const states = (target) => of(target).lines.map((l) => `${l.code} ${l.state.join('. ')}`);
+  assert.deepEqual(states('7C4'), ['B1412 Gone at the last check', 'B1421 PRESENT NOW']);
+  assert.deepEqual([of('7C4').t, states('780')[0]], [2, 'B1000 From the past, not present now']);
+  assert.match(states('7DF')[0], /P0171 Stored/);
+  assert.deepEqual(['7C4', '780', '784', '7DF'].map((t) => of(t).canClear), [true, true, false, true]);
+  assert.equal(of('7E0'), undefined);
+});
+
+test('code history: engine codes by kind; a permanent code alone has not come back', () => {
+  const kinds = (stored, pending, permanent) => ({ stored, pending, permanent });
+  const checks = [
+    { t: 1, clear: '7DF', accepted: true, codes: { '7DF': ['P0171', 'P0442'] }, active: {}, kinds: kinds(['P0171'], ['P0442'], ['P0171']) },
+    { t: 2, codes: { '7DF': ['P0171'] }, active: {}, kinds: kinds([], [], ['P0171']) },
+  ];
+  const state = { started: 0, entries: [], codes: kinds(['P0171'], [], []), checks };
+  const look = () => { const [m] = codeHistory(state, profile); return [m.canClear, ...m.lines.map((l) => l.state.join('. '))]; };
+  assert.deepEqual(look(), [false, 'Permanent: it cannot be cleared. The car removes it after its own tests have passed', 'Gone at the last check']);
+  checks.push({ t: 3, codes: { '7DF': ['P0171', 'P0442'] }, active: {}, kinds: kinds([], ['P0442'], ['P0171']) });
+  const [canClear, first, second] = look();
+  assert.equal(canClear, true);
+  assert.doesNotMatch(first, /CAME BACK/);
+  assert.match(second, /CAME BACK.*Pending/);
+});
+
+test('code history: a code that returns after a confirmed clear is pointed out', () => {
+  const checks = (accepted) => [
+    { t: 1, clear: '7B0', accepted, codes: { '7B0': ['C1402', 'C1406'] }, active: { '7B0': null } },
+    { t: 2, codes: { '7B0': [] }, active: { '7B0': null } },
+    { t: 3, codes: { '7B0': ['C1406'] }, active: { '7B0': null } },
+  ];
+  const [abs] = codeHistory({ started: 0, entries: [], checks: checks(true) }, profile);
+  assert.match(String(abs.lines[1].state[0]), /^CAME BACK after it was cleared/);
+  assert.match(String(abs.lines[1].meaning), /^Front left wheel speed sensor/);
+  assert.equal(String(abs.lines[0].state), 'Gone at the last check');
+  assert.equal(abs.guides.length, 1);
+  const [refused] = codeHistory({ started: 0, entries: [], checks: checks(false) }, profile);
+  assert.doesNotMatch(String(refused.lines[1].state), /CAME BACK/);
+});
+
+test('a new session for another car starts without the checks of the old one', () => {
+  const store = createStore(fakeStorage());
+  const old = store.state;
+  old.checks.push({ codes: {} });
+  store.startOver();
+  assert.equal(store.state.checks.length, 1);
+  assert.notEqual(store.state.id, old.id);
+  store.startOver({ sameCar: false });
+  assert.deepEqual(store.state.checks, []);
+});
+
+test('another car drops the remembered modules; the same car keeps them', () => {
+  const store = createStore(fakeStorage({ 'obdurate-modules': '["7E0"]' }));
+  store.sawCar('A', 'Toyota');
+  store.sawCar('A', 'Toyota');
+  assert.deepEqual(store.knownModules(), ['7E0']);
+  store.sawCar('B', null);
+  assert.equal(store.knownModules(), null);
+});

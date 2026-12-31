@@ -1,0 +1,35 @@
+{
+  "about": "Chosen and checked from OBDb (https://github.com/OBDb), the Mazda repositories. Tire pressures changed from bar to kPa. OBDb's models disagree on which tire is which, so the tires have numbers. This file: CC BY-SA 4.0. See tools/check-obdb.js.",
+  "modules": {
+    "7E1": {"name": "Transmission"},
+    "720": {"name": "Instrument cluster"},
+    "726": {"name": "Body computer"},
+    "760": {"name": "ABS / stability"}
+  },
+  "values": [
+    {"id": "oil.temperature", "name": "Engine oil temperature", "module": "7E0", "read": "221310", "size": 2, "byte": 0, "length": 2, "scale": 0.01, "unit": "°C", "offset": -40, "ignore": [0, 65535], "record": true, "panel": true, "some": true},
+    {"id": "oil.pressure", "name": "Engine oil pressure", "module": "7E0", "read": "220415", "size": 2, "byte": 0, "length": 2, "scale": 1, "unit": "kPa", "signed": true, "record": true, "panel": true, "some": true},
+    {"id": "transmission.temperature", "name": "Transmission fluid temperature", "module": "7E1", "read": "221E1C", "size": 2, "byte": 0, "length": 2, "scale": 0.0625, "unit": "°C", "signed": true, "ignore": [0], "record": true, "panel": true, "some": true},
+    {"id": "misfire.1", "name": "Misfire count (emissions), cylinder 1", "module": "7E0", "read": "22053B", "size": 39, "byte": 8, "length": 1, "scale": 1, "unit": "", "record": true, "panel": true, "some": true},
+    {"id": "misfire.2", "name": "Misfire count (emissions), cylinder 2", "module": "7E0", "read": "22053B", "size": 39, "byte": 9, "length": 1, "scale": 1, "unit": "", "record": true, "panel": true, "some": true},
+    {"id": "misfire.3", "name": "Misfire count (emissions), cylinder 3", "module": "7E0", "read": "22053B", "size": 39, "byte": 10, "length": 1, "scale": 1, "unit": "", "record": true, "panel": true, "some": true},
+    {"id": "misfire.4", "name": "Misfire count (emissions), cylinder 4", "module": "7E0", "read": "22053B", "size": 39, "byte": 11, "length": 1, "scale": 1, "unit": "", "record": true, "panel": true, "some": true},
+    {"id": "wheel.speed.FR", "name": "Front right wheel speed (MX-30: front left)", "module": "760", "read": "222B06", "size": 1, "byte": 0, "length": 1, "scale": 1, "unit": "km/h", "record": true, "panel": true, "some": true},
+    {"id": "wheel.speed.FL", "name": "Front left wheel speed (MX-30: front right)", "module": "760", "read": "222B07", "size": 1, "byte": 0, "length": 1, "scale": 1, "unit": "km/h", "record": true, "panel": true, "some": true},
+    {"id": "wheel.speed.RR", "name": "Rear right wheel speed (MX-30: rear left)", "module": "760", "read": "222B08", "size": 1, "byte": 0, "length": 1, "scale": 1, "unit": "km/h", "record": true, "panel": true, "some": true},
+    {"id": "wheel.speed.RL", "name": "Rear left wheel speed (MX-30: rear right)", "module": "760", "read": "222B09", "size": 1, "byte": 0, "length": 1, "scale": 1, "unit": "km/h", "record": true, "panel": true, "some": true},
+    {"id": "tire.1", "name": "Tire 1 pressure", "module": "720", "read": "222A05", "size": 1, "byte": 0, "length": 1, "scale": 1.373, "unit": "kPa", "ignore": [0, 255], "panel": true, "some": true},
+    {"id": "tire.2", "name": "Tire 2 pressure", "module": "720", "read": "222A06", "size": 1, "byte": 0, "length": 1, "scale": 1.373, "unit": "kPa", "ignore": [0, 255], "panel": true, "some": true},
+    {"id": "tire.3", "name": "Tire 3 pressure", "module": "720", "read": "222A07", "size": 1, "byte": 0, "length": 1, "scale": 1.373, "unit": "kPa", "ignore": [0, 255], "panel": true, "some": true},
+    {"id": "tire.4", "name": "Tire 4 pressure", "module": "720", "read": "222A08", "size": 1, "byte": 0, "length": 1, "scale": 1.373, "unit": "kPa", "ignore": [0, 255], "panel": true, "some": true},
+    {"id": "tire.temperature.1", "name": "Tire 1 temperature", "module": "720", "read": "222A0A", "size": 1, "byte": 0, "length": 1, "scale": 1, "unit": "°C", "offset": -50, "ignore": [0, 255], "panel": true, "some": true},
+    {"id": "tire.temperature.2", "name": "Tire 2 temperature", "module": "720", "read": "222A0B", "size": 1, "byte": 0, "length": 1, "scale": 1, "unit": "°C", "offset": -50, "ignore": [0, 255], "panel": true, "some": true},
+    {"id": "tire.temperature.3", "name": "Tire 3 temperature", "module": "720", "read": "222A0C", "size": 1, "byte": 0, "length": 1, "scale": 1, "unit": "°C", "offset": -50, "ignore": [0, 255], "panel": true, "some": true},
+    {"id": "tire.temperature.4", "name": "Tire 4 temperature", "module": "720", "read": "222A0D", "size": 1, "byte": 0, "length": 1, "scale": 1, "unit": "°C", "offset": -50, "ignore": [0, 255], "panel": true, "some": true},
+    {"id": "battery.12v", "name": "12 V battery, at its sensor", "module": "726", "read": "22402A", "size": 2, "byte": 0, "length": 2, "scale": 0.001, "unit": "V", "decimals": 1, "ignore": [0, 65535], "panel": true, "some": true},
+    {"id": "battery.12v.current", "name": "12 V battery current", "module": "726", "read": "22402B", "size": 3, "byte": 0, "length": 3, "scale": 0.001, "unit": "A", "offset": -2000, "decimals": 1, "ignore": [0, 16777215], "panel": true, "some": true},
+    {"id": "battery.12v.temperature", "name": "12 V battery temperature", "module": "726", "read": "224029", "size": 1, "byte": 0, "length": 1, "scale": 1, "unit": "°C", "offset": -40, "ignore": [0, 255], "panel": true, "some": true},
+    {"id": "odometer", "name": "Distance stored in the engine computer", "module": "7E0", "read": "22F4A6", "size": 4, "byte": 0, "length": 4, "scale": 0.1, "unit": "km", "ignore": [0, 4294967295], "panel": true, "some": true},
+    {"id": "odometer.body", "name": "Distance stored in the body computer", "module": "726", "read": "22DD01", "size": 3, "byte": 0, "length": 3, "scale": 1, "unit": "km", "ignore": [0, 16777215], "panel": true, "some": true}
+  ]
+}

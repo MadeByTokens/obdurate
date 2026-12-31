@@ -1,0 +1,607 @@
+[
+  {
+    "id": "catalyst",
+    "title": "Catalytic converter efficiency, bank {bank}",
+    "codes": {
+      "P0420": {
+        "bank": "1",
+        "trim": "engine.trim.long",
+        "meaning": "Catalytic converter efficiency too low on bank {bank}. The converter is expensive, and other faults can cause this code too."
+      },
+      "P0430": {
+        "bank": "2",
+        "trim": "engine.trim.long2",
+        "meaning": "Catalytic converter efficiency too low on bank {bank}. The converter is expensive, and other faults can cause this code too."
+      }
+    },
+    "start": "others",
+    "unchecked": "the signals of the oxygen sensors and the exhaust itself, unless a workshop did it.",
+    "othersFrom": "OBDex",
+    "steps": {
+      "others": {
+        "ask": "Does the list above show other engine codes, such as misfire (P0300 to P0308) or mixture codes (P0171, P0172, P0174, P0175)?",
+        "help": "Other faults can cause this code, and can ruin a new converter.",
+        "yes": "first",
+        "no": "trim",
+        "unknown": "trim"
+      },
+      "trim": {
+        "ask": "Is the engine adding much more fuel than normal (long fuel trim above 10 %)?",
+        "read": "{trim}",
+        "above": 10,
+        "help": "Engine warm and running. The app can read this from the car.",
+        "warn": "Do this outdoors, parked, with the parking brake on.",
+        "yes": "mixture",
+        "no": "leak",
+        "unknown": "leak"
+      },
+      "leak": {
+        "ask": "Is there an exhaust leak in front of or near the converter: ticking after a cold start, soot at a joint, or a damaged flexible pipe?",
+        "help": "Listen in the first minute after a cold start, and look along the pipe with a flashlight.",
+        "warn": "Exhaust parts get very hot. Do not go under a car that is held up only by a jack.",
+        "yes": "exhaust",
+        "no": "update",
+        "unknown": "update"
+      },
+      "update": {
+        "ask": "Has a dealer checked whether your model has a bulletin or a software update for this code?",
+        "yes": "signals",
+        "no": "ask-update",
+        "unknown": "ask-update"
+      },
+      "signals": {
+        "ask": "Has a workshop compared the signals of the oxygen sensors before and after the converter, and were they nearly the same?",
+        "yes": "converter",
+        "no": "measure",
+        "unknown": "measure"
+      },
+      "first": {
+        "result": "Another fault may be the cause of this code.",
+        "others": "an aged or poisoned converter, a slow oxygen sensor, or an exhaust leak near it.",
+        "next": "Whether the other codes could cause this one, and whether it comes back after they are dealt with.",
+        "shop": "Could the other engine codes cause this one? How would you check that before working on the converter?",
+        "source": "Vehicle Service Pros: The real cause of P0420/P0430.",
+        "link": "https://www.vehicleservicepros.com/service-repair/article/21249459/the-real-cause-of-p0420-p0430-dtcs"
+      },
+      "mixture": {
+        "result": "The engine corrects its mixture a lot, which can cause this code.",
+        "others": "an aged or poisoned converter, a slow oxygen sensor, or an exhaust leak near it.",
+        "next": "Why the engine adds fuel. An air leak and the air flow sensor are two of the possible causes.",
+        "shop": "The long fuel trim is high. Please find the cause of the lean mixture before you test the converter.",
+        "source": "Vehicle Service Pros: The real cause of P0420/P0430.",
+        "link": "https://www.vehicleservicepros.com/service-repair/article/21249459/the-real-cause-of-p0420-p0430-dtcs"
+      },
+      "exhaust": {
+        "result": "An exhaust leak can mislead the oxygen sensors.",
+        "others": "an aged or poisoned converter, a slow oxygen sensor, or earlier misfires that damaged the converter.",
+        "next": "Whether the exhaust leaks, and whether the code comes back once a leak is repaired.",
+        "shop": "There may be an exhaust leak near the converter. Could it cause this code? Can you show me?",
+        "source": "AA1Car: Diagnose P0420.",
+        "link": "https://www.aa1car.com/library/p0420_dtc.htm"
+      },
+      "ask-update": {
+        "result": "On some models, new engine software is part of the repair for this code.",
+        "others": "a slow oxygen sensor, an exhaust leak near it, or misfires or oil use that damage the converter.",
+        "next": "Whether there is a bulletin or an update for your model. A dealer can look it up.",
+        "shop": "Is there a service bulletin or a software update for this code on my model?",
+        "source": "Vehicle Service Pros: The real cause of P0420/P0430.",
+        "link": "https://www.vehicleservicepros.com/service-repair/article/21249459/the-real-cause-of-p0420-p0430-dtcs"
+      },
+      "measure": {
+        "result": "These answers do not show whether the converter is bad.",
+        "others": "a slow oxygen sensor, an exhaust leak near it, or misfires or oil use that damage the converter.",
+        "next": "A comparison of the sensor signals before and after the converter. The converter is an expensive part.",
+        "shop": "Please show me the signals of the oxygen sensors before and after the converter before you replace it.",
+        "source": "Vehicle Service Pros: The real cause of P0420/P0430.",
+        "link": "https://www.vehicleservicepros.com/service-repair/article/21249459/the-real-cause-of-p0420-p0430-dtcs"
+      },
+      "converter": {
+        "result": "These answers point to the converter itself.",
+        "others": "a slow oxygen sensor, an exhaust leak near it, or misfires or oil use that damage the converter.",
+        "next": "The warranty: in the US, the federal emissions warranty covers the converter for 8 years or 80,000 miles, whichever comes first. Other countries differ. Also what damaged it.",
+        "shop": "Is the converter covered by the emissions warranty? If not, what damaged it, so that the new one lasts?",
+        "source": "US Environmental Protection Agency: Frequent questions.",
+        "link": "https://www.epa.gov/transportation-air-pollution-and-climate-change/frequent-questions-related-transportation-air"
+      }
+    }
+  },
+  {
+    "id": "lean",
+    "title": "Mixture too lean, bank {bank}",
+    "codes": {
+      "P0171": {
+        "bank": "1",
+        "meaning": "System too lean on bank {bank}: too much air or too little fuel. A small air leak can cause it, and so can other faults."
+      },
+      "P0174": {
+        "bank": "2",
+        "meaning": "System too lean on bank {bank}: too much air or too little fuel. A small air leak can cause it, and so can other faults."
+      }
+    },
+    "start": "hoses",
+    "unchecked": "the fuel pressure, the injectors, and leaks that only a smoke test shows.",
+    "othersFrom": "OBDex",
+    "steps": {
+      "hoses": {
+        "ask": "Is the air filter box open, or is an air or vacuum hose cracked, loose or off?",
+        "help": "Look and feel along the big hose from the air filter to the engine, and along the small rubber hoses. Look at the folds too.",
+        "warn": "Engine off and cool.",
+        "yes": "hose",
+        "no": "trim",
+        "unknown": "trim"
+      },
+      "trim": {
+        "ask": "Is the fuel correction much higher at idle than at 2500 rpm?",
+        "help": "Tap Record live values and add the short and the long fuel trim. Note the sum at idle, then at a steady 2500 rpm. If it is lower by 15 or more at 2500 rpm, answer yes. End the recording first, then answer here.",
+        "warn": "Outdoors, in Park or neutral, parking brake on. Keep clear of moving parts.",
+        "yes": "vacuum",
+        "no": "airflow",
+        "unknown": "airflow"
+      },
+      "airflow": {
+        "ask": "Does the engine have an air flow sensor that nobody has cleaned or tested yet?",
+        "help": "It sits right after the air filter. Some engines have none.",
+        "yes": "sensor",
+        "no": "deeper",
+        "unknown": "deeper"
+      },
+      "hose": {
+        "result": "Air may get in where it should not.",
+        "others": "a dirty air flow sensor, low fuel pressure, clogged injectors, or an exhaust leak before the oxygen sensor.",
+        "next": "Whether the open box or the damaged hose explains the code, and whether it comes back once that is fixed.",
+        "shop": "An air hose is damaged. What does replacing only the hose cost?",
+        "source": "Samarins: Code P0171.",
+        "link": "https://www.samarins.com/diagnose/p0171.html"
+      },
+      "vacuum": {
+        "result": "These answers point to an air leak.",
+        "others": "a dirty air flow sensor, low fuel pressure, clogged injectors, or an exhaust leak before the oxygen sensor.",
+        "next": "Whether a smoke test, which makes a leak visible, makes sense before a sensor is replaced.",
+        "shop": "The fuel correction is much higher at idle than at 2500 rpm, which points to a vacuum leak. Please find it with a smoke test and show me.",
+        "source": "MOTOR magazine: Lean On Me.",
+        "link": "https://legacy-www.motor.com/?p=9448"
+      },
+      "sensor": {
+        "result": "The air flow sensor may be dirty.",
+        "others": "an air leak, a leaking crankcase ventilation, low fuel pressure, or clogged injectors.",
+        "next": "Whether the sensor can be tested or cleaned instead of replaced. There are sprays made for it; the wire inside breaks easily.",
+        "shop": "Can you test or clean the air flow sensor before replacing it, and show me the values?",
+        "source": "Samarins: Code P0171.",
+        "link": "https://www.samarins.com/diagnose/p0171.html"
+      },
+      "deeper": {
+        "result": "These answers do not point to a simple cause. Fuel pressure or a purge valve that stays open are other possible ones.",
+        "others": "an air leak that is hard to see, a drifting air flow sensor, clogged injectors, or an exhaust leak.",
+        "next": "These measurements, before any part is replaced.",
+        "shop": "Please measure the fuel pressure and check that the purge valve closes before you replace parts.",
+        "source": "Samarins: Code P0171.",
+        "link": "https://www.samarins.com/diagnose/p0171.html"
+      }
+    }
+  },
+  {
+    "id": "misfire-one",
+    "title": "Misfire in cylinder {n}",
+    "codes": {
+      "P0301": {
+        "n": "1",
+        "meaning": "Misfire in cylinder {n}: the fuel there does not always burn. A spark plug, an ignition coil or another fault can cause it."
+      },
+      "P0302": {
+        "n": "2",
+        "meaning": "Misfire in cylinder {n}: the fuel there does not always burn. A spark plug, an ignition coil or another fault can cause it."
+      },
+      "P0303": {
+        "n": "3",
+        "meaning": "Misfire in cylinder {n}: the fuel there does not always burn. A spark plug, an ignition coil or another fault can cause it."
+      },
+      "P0304": {
+        "n": "4",
+        "meaning": "Misfire in cylinder {n}: the fuel there does not always burn. A spark plug, an ignition coil or another fault can cause it."
+      },
+      "P0305": {
+        "n": "5",
+        "meaning": "Misfire in cylinder {n}: the fuel there does not always burn. A spark plug, an ignition coil or another fault can cause it."
+      },
+      "P0306": {
+        "n": "6",
+        "meaning": "Misfire in cylinder {n}: the fuel there does not always burn. A spark plug, an ignition coil or another fault can cause it."
+      },
+      "P0307": {
+        "n": "7",
+        "meaning": "Misfire in cylinder {n}: the fuel there does not always burn. A spark plug, an ignition coil or another fault can cause it."
+      },
+      "P0308": {
+        "n": "8",
+        "meaning": "Misfire in cylinder {n}: the fuel there does not always burn. A spark plug, an ignition coil or another fault can cause it."
+      }
+    },
+    "start": "flash",
+    "unchecked": "the injector, the wiring and the compression.",
+    "othersFrom": "OBDex",
+    "steps": {
+      "flash": {
+        "ask": "Does the check engine light flash while the engine runs?",
+        "yes": "flashing",
+        "no": "plugs",
+        "unknown": "plugs",
+        "help": "Start the engine for a moment and look. The owner's manual says what flashing means."
+      },
+      "plugs": {
+        "ask": "Are the spark plugs older than the owner's manual allows?",
+        "help": "The manual gives the distance or years. A diesel engine has no spark plugs: then answer no.",
+        "yes": "old-plugs",
+        "no": "coils",
+        "unknown": "coils"
+      },
+      "coils": {
+        "ask": "Does the engine have one ignition coil on each cylinder, and can you reach them?",
+        "yes": "coil-moved",
+        "no": "ask-swap",
+        "unknown": "ask-swap"
+      },
+      "coil-moved": {
+        "ask": "Swap the coil of cylinder {n} with another one, clear the codes and run the engine. Does the misfire code move to the other cylinder?",
+        "help": "Note which cylinder got the coil. The code can take a while to come back.",
+        "warn": "Engine off and cool, ignition off. Coils carry dangerous voltage: never touch them while the engine runs.",
+        "yes": "coil",
+        "no": "plug-moved",
+        "unknown": "ask-swap"
+      },
+      "plug-moved": {
+        "ask": "Now swap the spark plug of cylinder {n} in the same way. Does the code move with the plug?",
+        "warn": "Engine off and cool. Tighten spark plugs only as much as the manual says.",
+        "yes": "plug",
+        "no": "deeper",
+        "unknown": "ask-swap"
+      },
+      "flashing": {
+        "result": "A strong misfire is happening now. It can damage the catalytic converter, which is expensive.",
+        "others": "the spark plug, the ignition coil, the injector, an air leak, or low compression.",
+        "next": "What makes the engine misfire, and whether it may run at all until that is known.",
+        "shop": "The check engine light flashes. Please find out which cylinder misfires and why, and show me the result before you replace parts.",
+        "source": "RepairPal: Cylinder 1 misfire.",
+        "link": "https://repairpal.com/obd-ii-code-p0301"
+      },
+      "old-plugs": {
+        "result": "The spark plugs are older than the manual allows, and worn ones can cause misfires.",
+        "others": "the ignition coil, the injector, an air leak, or low compression.",
+        "next": "Whether the plugs explain the misfire, before anyone looks at the coils.",
+        "shop": "The spark plugs are older than the manual allows. Could they cause the misfire? How will you check the coils before replacing them?",
+        "source": "RepairPal: Cylinder 1 misfire.",
+        "link": "https://repairpal.com/obd-ii-code-p0301"
+      },
+      "coil": {
+        "result": "The misfire moved with the ignition coil, which points to that coil.",
+        "others": "the plug or ground of the coil, water or oil in the plug well, or a second fault.",
+        "next": "Whether the other coils need anything at all: the swap points to one.",
+        "shop": "The misfire moved with the coil. Do you agree that it is this coil? What does one cost, and is there a reason to replace the others?",
+        "source": "RepairPal: Cylinder 1 misfire.",
+        "link": "https://repairpal.com/obd-ii-code-p0301"
+      },
+      "plug": {
+        "result": "The misfire moved with the spark plug, which points to that plug.",
+        "others": "what made the plug fail, such as oil in the plug well, the wrong plug, or a second fault.",
+        "next": "Whether the plugs explain it, and whether anything points to the coils.",
+        "shop": "The misfire moved with the spark plug. Do you agree that it is the plug? Is there a reason to replace the coils?",
+        "source": "RepairPal: Cylinder 1 misfire.",
+        "link": "https://repairpal.com/obd-ii-code-p0301"
+      },
+      "deeper": {
+        "result": "The misfire did not move with the coil or the plug, which points elsewhere.",
+        "others": "the injector or its wiring, low compression, an air leak, or a coil or plug that fails only sometimes.",
+        "next": "Tests of the injector, the wiring and the compression of this cylinder, before parts are replaced.",
+        "shop": "The misfire stays in cylinder {n} after the coil and plug were swapped. Please test the injector, the wiring and the compression, and show me the results.",
+        "source": "ALLDATA Tech-Assist: Diagnosing misfires.",
+        "link": "https://alldata.com/mx/en/support/tech-assist/article/diagnosing-misfires"
+      },
+      "ask-swap": {
+        "result": "A swap test can show which part the misfire follows before anything is bought.",
+        "others": "the spark plug, the ignition coil, the injector, an air leak, or low compression.",
+        "next": "Whether swapping the coil and the plug with another cylinder makes sense on this engine.",
+        "shop": "Can you swap the coil and the spark plug of cylinder {n} with another cylinder, and show me which part the misfire follows?",
+        "source": "ALLDATA Tech-Assist: Diagnosing misfires.",
+        "link": "https://alldata.com/mx/en/support/tech-assist/article/diagnosing-misfires"
+      }
+    }
+  },
+  {
+    "id": "misfire-many",
+    "title": "Misfire in several cylinders",
+    "codes": {
+      "P0300": {
+        "meaning": "Misfires in more than one cylinder, or the car cannot tell which one. One shared cause or several separate faults can be behind it."
+      }
+    },
+    "start": "flash",
+    "unchecked": "the coils, the fuel pressure, the valve timing and the compression.",
+    "othersFrom": "OBDex",
+    "steps": {
+      "flash": {
+        "ask": "Does the check engine light flash while the engine runs?",
+        "yes": "flashing",
+        "no": "lean",
+        "unknown": "lean",
+        "help": "Start the engine for a moment and look. The owner's manual says what flashing means."
+      },
+      "lean": {
+        "ask": "Does the list above also show a lean mixture code (P0171 or P0174)?",
+        "yes": "lean-first",
+        "no": "plugs",
+        "unknown": "plugs"
+      },
+      "plugs": {
+        "ask": "Are the spark plugs older than the owner's manual allows?",
+        "help": "The manual gives the distance or years. A diesel engine has no spark plugs: then answer no.",
+        "yes": "old-plugs",
+        "no": "count",
+        "unknown": "count"
+      },
+      "flashing": {
+        "result": "A strong misfire is happening now. It can damage the catalytic converter, which is expensive.",
+        "others": "an air leak, worn spark plugs, ignition coils, wrong fuel pressure, valve timing, or low compression.",
+        "next": "What makes the engine misfire, and whether it may run at all until that is known.",
+        "shop": "The check engine light flashes. Please find out which cylinder misfires and why, and show me the result before you replace parts.",
+        "source": "RepairPal: Cylinder 1 misfire.",
+        "link": "https://repairpal.com/obd-ii-code-p0301"
+      },
+      "lean-first": {
+        "result": "The lean mixture may cause the misfires.",
+        "others": "worn spark plugs, ignition coils, valve timing, or low compression.",
+        "next": "Whether the lean mixture is the cause. The guide for that code asks about air leaks.",
+        "shop": "There is a lean mixture code too. Could an air leak cause both? How will you check?",
+        "source": "Samarins: Code P0171.",
+        "link": "https://www.samarins.com/diagnose/p0171.html"
+      },
+      "old-plugs": {
+        "result": "The spark plugs are older than the manual allows, and worn ones can cause misfires.",
+        "others": "an air leak, ignition coils, wrong fuel pressure, valve timing, or low compression.",
+        "next": "Whether the plugs explain the misfire, before anyone looks at the coils.",
+        "shop": "The spark plugs are older than the manual allows. Could they cause the misfire? How will you check the coils before replacing them?",
+        "source": "RepairPal: Cylinder 1 misfire.",
+        "link": "https://repairpal.com/obd-ii-code-p0301"
+      },
+      "count": {
+        "result": "It is not clear yet which cylinders misfire.",
+        "others": "an air leak, worn spark plugs, ignition coils, wrong fuel pressure, valve timing, or low compression.",
+        "next": "The misfire counter of each cylinder, which a workshop can read.",
+        "shop": "Please read the misfire counters and tell me which cylinders misfire before you replace anything.",
+        "source": "ALLDATA Tech-Assist: Diagnosing misfires.",
+        "link": "https://alldata.com/mx/en/support/tech-assist/article/diagnosing-misfires"
+      }
+    }
+  },
+  {
+    "id": "evap",
+    "title": "Fuel vapour leak",
+    "codes": {
+      "P0442": {
+        "meaning": "Small leak of fuel vapour. A fuel cap that does not seal can cause it, and so can a leak elsewhere."
+      },
+      "P0455": {
+        "meaning": "Large leak of fuel vapour. A loose or missing fuel cap can cause it, and so can a leak elsewhere."
+      },
+      "P0456": {
+        "meaning": "Very small leak of fuel vapour. A fuel cap that does not seal can cause it, and so can a leak elsewhere."
+      },
+      "P0457": {
+        "meaning": "Leak of fuel vapour: the fuel cap may be loose or off."
+      }
+    },
+    "start": "cap",
+    "unchecked": "the hoses, the valves and the filler neck.",
+    "othersFrom": "OBDex",
+    "steps": {
+      "cap": {
+        "ask": "Was the fuel cap loose or missing, or is its rubber seal cracked or dirty?",
+        "help": "Look at the filler neck too: rust or dents there also leak. Some cars have no cap: then look at the flap.",
+        "warn": "Engine off, no flames or cigarettes.",
+        "yes": "cap-bad",
+        "no": "again",
+        "unknown": "again"
+      },
+      "again": {
+        "ask": "Did you close the cap until it clicked, and did the code still come back after several drives?",
+        "yes": "smoke",
+        "no": "wait",
+        "unknown": "wait"
+      },
+      "cap-bad": {
+        "result": "The fuel cap may be the cause.",
+        "others": "cracked hoses, a purge or vent valve that does not seal, or a rusted filler neck.",
+        "next": "Whether a cap that seals solves it. The light may stay on for a while after that.",
+        "shop": "The fuel cap did not seal. Could that be the whole cause? How can we tell before other tests?",
+        "source": "Nissan bulletin NTB13-097, published by NHTSA.",
+        "link": "https://static.nhtsa.gov/odi/tsbs/2022/MC-10208948-0001.pdf"
+      },
+      "wait": {
+        "result": "The car needs time to test itself again.",
+        "others": "cracked hoses, a purge or vent valve that does not seal, or a rusted filler neck.",
+        "next": "How long the car's self-test takes with a cap that is closed until it clicks. The codes can be checked again later.",
+        "shop": "If the code comes back with a good fuel cap, please find the leak with a smoke test.",
+        "source": "Samarins: Code P0455.",
+        "link": "https://www.samarins.com/diagnose/p0455.html"
+      },
+      "smoke": {
+        "result": "These answers point away from the cap.",
+        "others": "a cap that looks good but does not seal, a rusted filler neck, or the leak detection pump itself.",
+        "next": "Whether a smoke test, which shows where it leaks, makes sense. Valves that stay open (purge and vent) and cracked hoses are among the possible causes.",
+        "shop": "Please find the leak with a smoke test and show me the place before you replace parts.",
+        "source": "Samarins: Code P0455.",
+        "link": "https://www.samarins.com/diagnose/p0455.html"
+      }
+    }
+  },
+  {
+    "id": "fast-start",
+    "title": "The car does not start",
+    "symptom": "It does not start",
+    "codes": {},
+    "start": "cranks",
+    "unchecked": "the battery under load, the starter, the fuel pressure and the spark.",
+    "othersFrom": "RepairPal, Cars.com, Haynes",
+    "steps": {
+      "cranks": {
+        "ask": "Does the engine turn over as usual when you try to start it?",
+        "help": "Listen: the usual “rrr-rrr” means yes. Clicks, very slow turning or silence mean no. Do not try many times in a row: it drains the battery.",
+        "yes": "fuel",
+        "no": "clicks",
+        "unknown": "clicks"
+      },
+      "fuel": {
+        "ask": "Could the fuel tank be empty?",
+        "help": "Switch the ignition on and look at the fuel gauge and its light. A gauge can be wrong: think about when you last filled up.",
+        "yes": "no-fuel",
+        "no": "no-spark",
+        "unknown": "no-spark"
+      },
+      "clicks": {
+        "ask": "Do you hear fast, repeated clicks?",
+        "help": "One single click, or no sound at all, means no.",
+        "yes": "clamps",
+        "no": "gear",
+        "unknown": "gear"
+      },
+      "gear": {
+        "ask": "Automatic gearbox: does it start with the lever moved firmly to Park, or in Neutral?",
+        "help": "Many cars also need the brake or clutch pedal pressed all the way. With a manual gearbox, answer no.",
+        "warn": "In Neutral the car can roll. Set the parking brake and keep your foot on the brake.",
+        "yes": "gear-switch",
+        "no": "volts",
+        "unknown": "volts"
+      },
+      "volts": {
+        "ask": "Does the car show more than 12 volts, with the ignition on and the engine off?",
+        "read": "engine.voltage",
+        "above": 12,
+        "help": "If the car gives no reading and the dashboard stays dark, choose no. Lights that are on lower the reading a little.",
+        "yes": "starter",
+        "no": "clamps",
+        "unknown": "clamps"
+      },
+      "clamps": {
+        "ask": "Can you move a battery clamp by hand, or is there crust on it?",
+        "help": "Switch the ignition off first. A good clamp does not move at all. The owner's manual shows where the battery is.",
+        "warn": "Only if you are away from traffic. Do not touch both battery posts at once with anything made of metal, and do not touch the crust with bare hands.",
+        "yes": "bad-clamp",
+        "no": "battery",
+        "unknown": "battery"
+      },
+      "no-fuel": {
+        "result": "The tank may simply be empty.",
+        "others": "the fuel pump, missing spark, a sensor, or the key's lock.",
+        "next": "Whether an empty tank explains it. Roadside assistance can bring fuel.",
+        "shop": "The engine turns but does not start, and the tank may be empty. Can we rule that out before anything else?",
+        "source": "Haynes: Why won't my car start?",
+        "link": "https://us.haynes.com/blogs/tips-tutorials/why-wont-my-car-start-common-causes-fixes"
+      },
+      "no-spark": {
+        "result": "The engine turns, which points away from the battery and the starter. Fuel, spark, a sensor or the key's lock are possible.",
+        "others": "an empty tank with a wrong gauge, or bad fuel.",
+        "next": "The codes: they may name the sensor or system. If a key or lock light flashes, the car may not recognize the key; another key can show that.",
+        "shop": "The engine turns but does not start. Please test fuel pressure and spark, and show me the result before you replace parts.",
+        "source": "RepairPal: Car won't start.",
+        "link": "https://repairpal.com/symptoms/car-wont-start"
+      },
+      "gear-switch": {
+        "result": "The switch that tells the car it is in Park or Neutral may be worn or out of position.",
+        "others": "a weak battery, a loose battery clamp, or the starter.",
+        "next": "This switch. The car may not start next time.",
+        "shop": "The car started only after I moved the gear lever. Please check the Park/Neutral switch and its adjustment before the starter.",
+        "source": "RepairPal: Car won't start.",
+        "link": "https://repairpal.com/symptoms/car-wont-start"
+      },
+      "starter": {
+        "result": "The voltage points away from an empty battery. The starter, its wires or the ignition switch are possible.",
+        "others": "a weak battery that still shows enough voltage, a loose battery clamp, the gear lever switch, or the key's lock.",
+        "next": "A test of the battery under load, which the app cannot do. Roadside assistance may offer it.",
+        "shop": "Please test the battery under load, then the wires and the voltage at the starter, before you replace the starter.",
+        "source": "Cars.com: Car clicks when trying to start.",
+        "link": "https://www.cars.com/articles/car-clicks-when-trying-to-start-5-common-causes-422045"
+      },
+      "bad-clamp": {
+        "result": "A loose or dirty battery clamp may be the cause.",
+        "others": "a weak battery, the alternator, or the starter.",
+        "next": "Whether clean and tight clamps solve it, before a new battery is considered.",
+        "shop": "The battery clamps look loose or dirty. Can you clean and tighten them and then test the battery, before we talk about a new one?",
+        "source": "Cars.com: Car clicks when trying to start.",
+        "link": "https://www.cars.com/articles/car-clicks-when-trying-to-start-5-common-causes-422045"
+      },
+      "battery": {
+        "result": "These answers point to a weak battery.",
+        "others": "a bad cable or clamp, an alternator that does not charge, or the starter.",
+        "next": "A jump start, which the owner's manual describes, and a test of the battery and the alternator: a weak alternator empties a new battery too.",
+        "shop": "Please test the battery and the alternator, and show me both results before you replace either.",
+        "source": "Battery University: BU-903. A rested 12 V battery at a quarter of its charge shows about 12.1 V.",
+        "link": "https://batteryuniversity.com/article/bu-903-how-to-measure-state-of-charge"
+      }
+    }
+  },
+  {
+    "id": "fast-hot",
+    "title": "The engine is too hot",
+    "symptom": "It is too hot, or steam comes out",
+    "codes": {},
+    "start": "hot",
+    "unchecked": "the thermostat, the fan, the water pump, the pressure of the system and the engine oil.",
+    "othersFrom": "AAA, RAC",
+    "steps": {
+      "hot": {
+        "ask": "Is the coolant above 104 °C (220 °F), or is the gauge in the red?",
+        "read": "engine.coolant",
+        "above": 104,
+        "help": "Stop in a safe place and switch the engine off first. The reading works with the ignition on and the engine off.",
+        "warn": "Never open the radiator or coolant cap while it is hot: boiling liquid can spray out and burn you. Keep away from steam.",
+        "yes": "puddle",
+        "no": "not-now",
+        "unknown": "puddle"
+      },
+      "puddle": {
+        "ask": "Is colored liquid dripping or lying under the car?",
+        "help": "Look from the side away from traffic, without reaching under the car.",
+        "yes": "leak",
+        "no": "level",
+        "unknown": "level"
+      },
+      "level": {
+        "ask": "After at least 30 minutes of cooling: is the coolant tank below its MIN mark?",
+        "help": "The tank is usually see-through: read it from outside, without opening it. If you cannot wait or look safely, choose “I do not know”.",
+        "yes": "low",
+        "no": "cooling",
+        "unknown": "cooling"
+      },
+      "leak": {
+        "result": "The liquid under the car may be coolant that leaks out.",
+        "others": "a cracked coolant cap, the thermostat, the fan, the water pump, or low engine oil.",
+        "next": "The sources say not to drive an overheated car, and to call roadside assistance for a tow.",
+        "shop": "The engine overheated and liquid came out below. Please find the leak with a pressure test, and show it to me before you replace parts.",
+        "source": "AAA: Car overheating, causes and solutions.",
+        "link": "https://www.aaa.com/autorepair/articles/car-overheating-8-causes-and-solutions"
+      },
+      "low": {
+        "result": "The coolant is low. It went somewhere, so there may be a leak.",
+        "others": "a cracked coolant cap, the thermostat, the fan, the water pump, or low engine oil.",
+        "next": "The sources say not to drive an overheated car, and to call roadside assistance for a tow.",
+        "shop": "The engine overheated and the coolant is low. Please find out where it went, not just fill it up.",
+        "source": "RAC: Car overheating.",
+        "link": "https://www.rac.co.uk/drive/advice/car-maintenance/car-overheating"
+      },
+      "cooling": {
+        "result": "Something may keep the coolant from cooling: the fan, the thermostat, or the water pump and its belt.",
+        "others": "a leak that is not visible, a cracked coolant cap, or low engine oil.",
+        "next": "The sources say not to drive an overheated car, and to call roadside assistance for a tow.",
+        "shop": "The engine overheated without a visible leak. Please test the fan, the thermostat and the water pump belt, and show me which one failed.",
+        "source": "AAA: Car overheating, causes and solutions.",
+        "link": "https://www.aaa.com/autorepair/articles/car-overheating-8-causes-and-solutions"
+      },
+      "not-now": {
+        "result": "The reading is not above that limit right now. The engine may have cooled down, or the gauge or its sensor may be wrong.",
+        "others": "a real overheating that comes and goes, such as a leak, the thermostat or the fan.",
+        "next": "What the gauge or the light showed. This reading does not prove that the engine is fine.",
+        "shop": "The gauge or a light showed overheating, but the reading was normal later. Please compare the sensor with a real measurement.",
+        "source": "AAA: Car overheating, causes and solutions.",
+        "link": "https://www.aaa.com/autorepair/articles/car-overheating-8-causes-and-solutions"
+      }
+    }
+  }
+]

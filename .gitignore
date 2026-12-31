@@ -1,0 +1,4 @@
+# Scan results contain the car's VIN: never commit them.
+obdurate-*.json
+gitignored_stuff/
+node_modules/

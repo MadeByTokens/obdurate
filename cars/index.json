@@ -1,0 +1,6 @@
+{
+  "toyota": {"maker": "Toyota", "vin": ["JT", "2T", "3T", "4T", "5T", "5YF", "NMT", "SB1", "VNK", "6T1", "9BR"]},
+  "honda": {"maker": "Honda", "vin": ["JHM", "JHL", "JH4", "1HG", "2HG", "2HK", "2HN", "2HU", "3HG", "3CZ", "5FN", "5FP", "5FR", "5FS", "5J6", "5J7", "5J8", "19X", "19U", "19V", "7FA", "SHH", "SHS"]},
+  "subaru": {"maker": "Subaru", "vin": ["JF1", "JF2", "4S3", "4S4"]},
+  "mazda": {"maker": "Mazda", "vin": ["JM1", "JM2", "JM3", "JMZ", "1YV", "3MD", "3MV", "3MZ", "4F2", "4F4", "7MM"]}
+}

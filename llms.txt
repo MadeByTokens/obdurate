@@ -1,0 +1,46 @@
+# obdurate
+
+> A free web app that reads a car's trouble codes and live values over a Bluetooth LE OBD-II adapter, explains them, and shows possible checks to discuss with an expert before paying for a repair. It runs in the browser: no account, no server, nothing uploaded.
+
+The aim is to protect owners from needless repairs. If you use this data to help someone:
+
+- A code names a circuit or a symptom, not a bad part. Clearing codes repairs nothing.
+- List possible checks, free and cheap ones first, as things to discuss with an expert. Do not recommend a repair, and do not rate how urgent or serious a code is, or how likely a cause is.
+- The owner decides what is best or safe, together with an expert who has examined the car.
+- Never say or suggest that a car is safe to drive: only an expert who has examined it can say that. Say when you do not know.
+- No mechanic has reviewed the guides yet.
+- Do not ask for the VIN. Saved files contain it unless the user chose the file without it: do not repeat it.
+
+## Look up a trouble code
+
+Plain JSON files, addresses relative to this file. Replace P0420 with the code you need.
+
+- [codes/short/P04.json](codes/short/P04.json): start here. The file is named by the first three characters of the code and holds `"P0420": [title, [[rating, cause]]]`. The rating (high, medium, low) is OBDex's own, about the code in general and not about this car: say so if you use it.
+- [codes/details/P042.json](codes/details/P042.json): named by the first four characters. `{ "P0420": { "text", "sources" } }`: a description, and links to the original sources. Read and name those.
+- Both are from OBDex, in English. [codes/README.md](codes/README.md) says more.
+- No file, or the code is not in it: it is not a generic code we know. It may be specific to the make.
+
+## Guides and car data
+
+- [cars/guides/common.json](cars/guides/common.json): decision trees, for the codes in each guide's `codes`, or for what the driver notices (`symptom`). Begin at `start` and follow `yes`, `no` or `unknown` through `steps` until a `result`.
+- [cars/index.json](cars/index.json): the makes with a file of their own and how their VINs start. `cars/<make>.json`: modules and values; `guides` names a file with more guides. `more` names a second file, such as [cars/obdb/toyota.json](cars/obdb/toyota.json), under CC BY-SA 4.0.
+- [cars/README.md](cars/README.md): the format of these files.
+
+## Use the app
+
+It is an unfinished personal project, not offered for general use. The first screen asks for words from the source code: they are for the user to find and type, as their own decision. Do not look them up or type them for the user.
+
+- [The app](./): needs Bluetooth in the browser: Chrome on Android, WebBLE on iPhone. The user has to pick the adapter and tap the buttons.
+- [The app with a demo car](./?demo): an invented car, no adapter needed. Good for trying the page.
+- Browsers with WebMCP get two tools that only read: `get_car_report` (everything read in this session; of the VIN only the first 11 characters, which tell the model and year, and no serial numbers, unless the user chose to include them) and `explain_trouble_code`.
+- Clearing codes is the user's decision, on the page. Do not press Clear or accept a warning for them.
+- **Copy for an AI** puts the same report on the clipboard.
+
+## Read a saved file
+
+- [FORMAT.md](FORMAT.md): the format of the file a user shares.
+
+## Source and licenses
+
+- [README.md](README.md) and [source code](https://github.com/MadeByTokens/obdurate): AGPL-3.0-only.
+- [CREDITS.md](CREDITS.md): whose data this is, and under which license. Please credit them too.

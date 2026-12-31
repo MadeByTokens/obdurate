@@ -1,0 +1,46 @@
+{
+  "about": "Chosen and checked from OBDb (https://github.com/OBDb), the repositories of Toyota-family cars. This file: CC BY-SA 4.0. See tools/check-obdb.js.",
+  "modules": {
+    "700": {
+      "name": "Engine, newer models"
+    },
+    "701": {
+      "name": "Transmission, newer models"
+    },
+    "747": {
+      "name": "Hybrid battery"
+    },
+    "7D2": {
+      "name": "Hybrid system"
+    }
+  },
+  "values": [
+    {"id": "misfire.1", "name": "Misfire count, cylinder 1", "module": "7E0", "read": "2145", "size": [11, 13, 15, 19], "byte": 3, "length": 1, "scale": 1, "unit": "", "record": true, "panel": true, "some": true},
+    {"id": "misfire.2", "name": "Misfire count, cylinder 2", "module": "7E0", "read": "2145", "size": [11, 13, 15, 19], "byte": 4, "length": 1, "scale": 1, "unit": "", "record": true, "panel": true, "some": true},
+    {"id": "misfire.3", "name": "Misfire count, cylinder 3", "module": "7E0", "read": "2145", "size": [11, 13, 15, 19], "byte": 5, "length": 1, "scale": 1, "unit": "", "record": true, "panel": true, "some": true},
+    {"id": "misfire.4", "name": "Misfire count, cylinder 4", "module": "7E0", "read": "2145", "size": [11, 13, 15, 19], "byte": 6, "length": 1, "scale": 1, "unit": "", "record": true, "panel": true, "some": true},
+    {"id": "misfire.5", "name": "Misfire count, cylinder 5", "module": "7E0", "read": "2145", "size": [15, 19], "byte": 7, "length": 1, "scale": 1, "unit": "", "record": true, "panel": true, "some": true},
+    {"id": "misfire.6", "name": "Misfire count, cylinder 6", "module": "7E0", "read": "2145", "size": [15, 19], "byte": 8, "length": 1, "scale": 1, "unit": "", "record": true, "panel": true, "some": true},
+    {"id": "misfire.7", "name": "Misfire count, cylinder 7", "module": "7E0", "read": "2145", "size": [19], "byte": 9, "length": 1, "scale": 1, "unit": "", "record": true, "panel": true, "some": true},
+    {"id": "misfire.8", "name": "Misfire count, cylinder 8", "module": "7E0", "read": "2145", "size": [19], "byte": 10, "length": 1, "scale": 1, "unit": "", "record": true, "panel": true, "some": true},
+    {"id": "misfire.new.1", "name": "Misfire count, cylinder 1", "module": "700", "read": "2210A7", "size": 4, "byte": 0, "length": 1, "scale": 1, "unit": "", "record": true, "panel": true, "some": true},
+    {"id": "misfire.new.2", "name": "Misfire count, cylinder 2", "module": "700", "read": "2210A7", "size": 4, "byte": 1, "length": 1, "scale": 1, "unit": "", "record": true, "panel": true, "some": true},
+    {"id": "misfire.new.3", "name": "Misfire count, cylinder 3", "module": "700", "read": "2210A7", "size": 4, "byte": 2, "length": 1, "scale": 1, "unit": "", "record": true, "panel": true, "some": true},
+    {"id": "misfire.new.4", "name": "Misfire count, cylinder 4", "module": "700", "read": "2210A7", "size": 4, "byte": 3, "length": 1, "scale": 1, "unit": "", "record": true, "panel": true, "some": true},
+    {"id": "battery.12v", "name": "12 V battery, at the instrument panel", "module": "7C0", "read": "2113", "size": 1, "byte": 0, "length": 1, "scale": 0.1, "unit": "V", "decimals": 1, "panel": true, "some": true},
+    {"id": "battery.12v.new", "name": "12 V battery, at the instrument panel", "module": "7C0", "read": "221021", "size": 1, "byte": 0, "length": 1, "scale": 0.1, "unit": "V", "decimals": 1, "ignore": [0], "panel": true, "some": true},
+    {"id": "battery.disconnected", "name": "Driven since the 12 V battery was disconnected", "module": "7E0", "read": "2137", "size": [15, 17], "byte": 12, "length": 2, "scale": 1, "unit": "km", "ignore": [65535], "panel": true, "some": true},
+    {"id": "battery.disconnected.new", "name": "Driven since the 12 V battery was disconnected", "module": "700", "read": "22106C", "size": 2, "byte": 0, "length": 2, "scale": 1, "unit": "km", "ignore": [65535], "panel": true, "some": true},
+    {"id": "oil.distance", "name": "Driven since the oil change reminder was reset", "module": "7C0", "read": "2141", "size": 1, "byte": 0, "length": 1, "scale": 160.9344, "unit": "km", "ignore": [255], "panel": true, "some": true},
+    {"id": "transmission.temperature", "name": "Transmission fluid temperature", "module": "7E0", "read": "2182", "size": [2, 4, 6], "byte": 0, "length": 2, "scale": 0.00390625, "unit": "°C", "offset": -40, "panel": true, "some": true},
+    {"id": "transmission.temperature.new", "name": "Transmission fluid temperature", "module": "701", "read": "221627", "size": 2, "byte": 0, "length": 2, "scale": 0.00390625, "unit": "°C", "offset": -40, "panel": true, "some": true},
+    {"id": "hybrid.charge", "name": "Hybrid battery charge", "module": "7D2", "read": "221F5B", "size": 1, "byte": 0, "length": 1, "scale": 0.39215686274509803, "unit": "%", "ignore": [0], "panel": true, "some": true},
+    {"id": "hybrid.block.1", "name": "Hybrid battery, average cell in block 1", "module": "747", "read": "221819", "size": [6, 8], "byte": 0, "length": 2, "scale": 7.62939453125e-05, "unit": "V", "decimals": 3, "record": true, "panel": true, "some": true},
+    {"id": "hybrid.block.2", "name": "Hybrid battery, average cell in block 2", "module": "747", "read": "221819", "size": [6, 8], "byte": 2, "length": 2, "scale": 7.62939453125e-05, "unit": "V", "decimals": 3, "record": true, "panel": true, "some": true},
+    {"id": "hybrid.block.3", "name": "Hybrid battery, average cell in block 3", "module": "747", "read": "221819", "size": [6, 8], "byte": 4, "length": 2, "scale": 7.62939453125e-05, "unit": "V", "decimals": 3, "record": true, "panel": true, "some": true},
+    {"id": "hybrid.block.4", "name": "Hybrid battery, average cell in block 4", "module": "747", "read": "221819", "size": 8, "byte": 6, "length": 2, "scale": 7.62939453125e-05, "unit": "V", "decimals": 3, "record": true, "panel": true, "some": true},
+    {"id": "hybrid.temperature.1", "name": "Hybrid battery temperature 1", "module": "747", "read": "221814", "size": [12, 30, 32, 40, 48], "byte": 0, "length": 2, "scale": 0.00390625, "unit": "°C", "offset": -50, "panel": true, "some": true},
+    {"id": "hybrid.temperature.2", "name": "Hybrid battery temperature 2", "module": "747", "read": "221814", "size": [12, 30, 32, 40, 48], "byte": 2, "length": 2, "scale": 0.00390625, "unit": "°C", "offset": -50, "panel": true, "some": true},
+    {"id": "hybrid.temperature.3", "name": "Hybrid battery temperature 3", "module": "747", "read": "221814", "size": [12, 30, 32, 40, 48], "byte": 4, "length": 2, "scale": 0.00390625, "unit": "°C", "offset": -50, "panel": true, "some": true}
+  ]
+}

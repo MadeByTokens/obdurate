@@ -1,0 +1,13 @@
+{
+  "name": "obdurate",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "lint": "eslint .",
+    "test": "node --test --test-timeout=60000 test/*.test.js"
+  },
+  "devDependencies": {
+    "eslint": "10.17.0"
+  }
+}

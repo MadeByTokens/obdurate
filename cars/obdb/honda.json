@@ -1,0 +1,65 @@
+{
+  "about": "Chosen and checked from OBDb (https://github.com/OBDb), the Honda and Acura repositories. This file: CC BY-SA 4.0. See tools/check-obdb.js.",
+  "modules": {
+    "DA10": {
+      "name": "Engine"
+    },
+    "DA0E": {
+      "name": "Engine, some models"
+    },
+    "DA11": {
+      "name": "Engine, other models"
+    },
+    "DA1D": {
+      "name": "Transmission"
+    },
+    "DA1E": {
+      "name": "Transmission, other models"
+    },
+    "DA26": {
+      "name": "Tire pressure"
+    },
+    "DA28": {
+      "name": "Brakes / stability"
+    },
+    "DA2A": {
+      "name": "Brake pedal and booster"
+    },
+    "DA60": {
+      "name": "Instrument panel"
+    },
+    "DA01": {
+      "name": "Hybrid battery"
+    }
+  },
+  "values": [
+    {"id": "misfire.1", "name": "Misfire count, cylinder 1", "module": "DA10", "read": "222663", "size": 54, "byte": 34, "length": 2, "scale": 1, "unit": "", "ignore": [65535], "record": true, "panel": true, "some": true},
+    {"id": "misfire.2", "name": "Misfire count, cylinder 2", "module": "DA10", "read": "222663", "size": 54, "byte": 36, "length": 2, "scale": 1, "unit": "", "ignore": [65535], "record": true, "panel": true, "some": true},
+    {"id": "misfire.3", "name": "Misfire count, cylinder 3", "module": "DA10", "read": "222663", "size": 54, "byte": 38, "length": 2, "scale": 1, "unit": "", "ignore": [65535], "record": true, "panel": true, "some": true},
+    {"id": "misfire.4", "name": "Misfire count, cylinder 4", "module": "DA10", "read": "222663", "size": 54, "byte": 40, "length": 2, "scale": 1, "unit": "", "ignore": [65535], "record": true, "panel": true, "some": true},
+    {"id": "misfire.5", "name": "Misfire count, cylinder 5", "module": "DA10", "read": "222663", "size": 54, "byte": 42, "length": 2, "scale": 1, "unit": "", "ignore": [65535], "record": true, "panel": true, "some": true},
+    {"id": "misfire.6", "name": "Misfire count, cylinder 6", "module": "DA10", "read": "222663", "size": 54, "byte": 44, "length": 2, "scale": 1, "unit": "", "ignore": [65535], "record": true, "panel": true, "some": true},
+    {"id": "misfire.0E.1", "name": "Misfire count, cylinder 1", "module": "DA0E", "read": "222663", "size": 54, "byte": 34, "length": 2, "scale": 1, "unit": "", "ignore": [65535], "record": true, "panel": true, "some": true},
+    {"id": "misfire.0E.2", "name": "Misfire count, cylinder 2", "module": "DA0E", "read": "222663", "size": 54, "byte": 36, "length": 2, "scale": 1, "unit": "", "ignore": [65535], "record": true, "panel": true, "some": true},
+    {"id": "misfire.0E.3", "name": "Misfire count, cylinder 3", "module": "DA0E", "read": "222663", "size": 54, "byte": 38, "length": 2, "scale": 1, "unit": "", "ignore": [65535], "record": true, "panel": true, "some": true},
+    {"id": "misfire.0E.4", "name": "Misfire count, cylinder 4", "module": "DA0E", "read": "222663", "size": 54, "byte": 40, "length": 2, "scale": 1, "unit": "", "ignore": [65535], "record": true, "panel": true, "some": true},
+    {"id": "misfire.0E.5", "name": "Misfire count, cylinder 5", "module": "DA0E", "read": "222663", "size": 54, "byte": 42, "length": 2, "scale": 1, "unit": "", "ignore": [65535], "record": true, "panel": true, "some": true},
+    {"id": "misfire.0E.6", "name": "Misfire count, cylinder 6", "module": "DA0E", "read": "222663", "size": 54, "byte": 44, "length": 2, "scale": 1, "unit": "", "ignore": [65535], "record": true, "panel": true, "some": true},
+    {"id": "misfire.11.1", "name": "Misfire count, cylinder 1", "module": "DA11", "read": "222663", "size": 54, "byte": 34, "length": 2, "scale": 1, "unit": "", "ignore": [65535], "record": true, "panel": true, "some": true},
+    {"id": "misfire.11.2", "name": "Misfire count, cylinder 2", "module": "DA11", "read": "222663", "size": 54, "byte": 36, "length": 2, "scale": 1, "unit": "", "ignore": [65535], "record": true, "panel": true, "some": true},
+    {"id": "misfire.11.3", "name": "Misfire count, cylinder 3", "module": "DA11", "read": "222663", "size": 54, "byte": 38, "length": 2, "scale": 1, "unit": "", "ignore": [65535], "record": true, "panel": true, "some": true},
+    {"id": "misfire.11.4", "name": "Misfire count, cylinder 4", "module": "DA11", "read": "222663", "size": 54, "byte": 40, "length": 2, "scale": 1, "unit": "", "ignore": [65535], "record": true, "panel": true, "some": true},
+    {"id": "misfire.11.5", "name": "Misfire count, cylinder 5", "module": "DA11", "read": "222663", "size": 54, "byte": 42, "length": 2, "scale": 1, "unit": "", "ignore": [65535], "record": true, "panel": true, "some": true},
+    {"id": "misfire.11.6", "name": "Misfire count, cylinder 6", "module": "DA11", "read": "222663", "size": 54, "byte": 44, "length": 2, "scale": 1, "unit": "", "ignore": [65535], "record": true, "panel": true, "some": true},
+    {"id": "battery.12v", "name": "12 V battery, at its sensor", "module": "DA10", "read": "222681", "size": 54, "byte": 6, "length": 2, "scale": 0.001, "unit": "V", "decimals": 1, "ignore": [0, 65535], "panel": true, "some": true},
+    {"id": "odometer", "name": "Distance stored in the engine computer", "module": "DA10", "read": "222660", "size": 54, "byte": 43, "length": 3, "scale": 1, "unit": "km", "ignore": [0, 16777215], "panel": true, "some": true},
+    {"id": "odometer.0E", "name": "Distance stored in the engine computer", "module": "DA0E", "read": "222660", "size": 54, "byte": 43, "length": 3, "scale": 1, "unit": "km", "ignore": [0, 16777215], "panel": true, "some": true},
+    {"id": "transmission.temperature", "name": "Transmission fluid temperature", "module": "DA1D", "read": "222201", "size": 36, "byte": 26, "length": 1, "scale": 1, "unit": "°C", "offset": -40, "ignore": [0, 255], "panel": true, "some": true},
+    {"id": "transmission.temperature.1E", "name": "Transmission fluid temperature", "module": "DA1E", "read": "222201", "size": 36, "byte": 26, "length": 1, "scale": 1, "unit": "°C", "offset": -40, "ignore": [0, 255], "panel": true, "some": true},
+    {"id": "transmission.temperature.1E.new", "name": "Transmission fluid temperature", "module": "DA1E", "read": "223083", "size": 36, "byte": 14, "length": 1, "scale": 1, "unit": "°C", "offset": -40, "ignore": [0, 255], "panel": true, "some": true},
+    {"id": "tire.FR", "name": "Front right tire pressure", "module": "DA26", "read": "226001", "size": 56, "byte": 8, "length": 2, "scale": 1, "unit": "kPa", "ignore": [0, 998, 999, 65535], "panel": true, "some": true},
+    {"id": "tire.FL", "name": "Front left tire pressure", "module": "DA26", "read": "226001", "size": 56, "byte": 10, "length": 2, "scale": 1, "unit": "kPa", "ignore": [0, 998, 999, 65535], "panel": true, "some": true},
+    {"id": "tire.RR", "name": "Rear right tire pressure", "module": "DA26", "read": "226001", "size": 56, "byte": 12, "length": 2, "scale": 1, "unit": "kPa", "ignore": [0, 998, 999, 65535], "panel": true, "some": true},
+    {"id": "tire.RL", "name": "Rear left tire pressure", "module": "DA26", "read": "226001", "size": 56, "byte": 14, "length": 2, "scale": 1, "unit": "kPa", "ignore": [0, 998, 999, 65535], "panel": true, "some": true}
+  ]
+}

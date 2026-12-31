@@ -1,0 +1,36 @@
+{
+  "about": "Chosen and checked from OBDb (https://github.com/OBDb), the Subaru repositories. Tire pressures changed from psi to kPa. This file: CC BY-SA 4.0. See tools/check-obdb.js.",
+  "modules": {
+    "7A2": {
+      "name": "Engine, newer models"
+    },
+    "7A3": {
+      "name": "Transmission, newer models"
+    },
+    "7B0": {
+      "name": "ABS / stability"
+    },
+    "753": {
+      "name": "Tire pressure"
+    }
+  },
+  "values": [
+    {"id": "wheel.speed.FR", "name": "Front right wheel speed", "module": "7B0", "read": "221024", "size": 2, "byte": 0, "length": 2, "scale": 0.05625, "unit": "km/h", "record": true, "panel": true, "some": true},
+    {"id": "wheel.speed.FL", "name": "Front left wheel speed", "module": "7B0", "read": "221025", "size": 2, "byte": 0, "length": 2, "scale": 0.05625, "unit": "km/h", "record": true, "panel": true, "some": true},
+    {"id": "wheel.speed.RR", "name": "Rear right wheel speed", "module": "7B0", "read": "221026", "size": 2, "byte": 0, "length": 2, "scale": 0.05625, "unit": "km/h", "record": true, "panel": true, "some": true},
+    {"id": "wheel.speed.RL", "name": "Rear left wheel speed", "module": "7B0", "read": "221027", "size": 2, "byte": 0, "length": 2, "scale": 0.05625, "unit": "km/h", "record": true, "panel": true, "some": true},
+    {"id": "roughness.1", "name": "Roughness (misfire) count, cylinder 1", "module": "7A2", "read": "22110B", "size": 1, "byte": 0, "length": 1, "scale": 1, "unit": "", "record": true, "panel": true, "some": true},
+    {"id": "roughness.2", "name": "Roughness (misfire) count, cylinder 2", "module": "7A2", "read": "22110C", "size": 1, "byte": 0, "length": 1, "scale": 1, "unit": "", "record": true, "panel": true, "some": true},
+    {"id": "roughness.3", "name": "Roughness (misfire) count, cylinder 3", "module": "7A2", "read": "22110D", "size": 1, "byte": 0, "length": 1, "scale": 1, "unit": "", "record": true, "panel": true, "some": true},
+    {"id": "roughness.4", "name": "Roughness (misfire) count, cylinder 4", "module": "7A2", "read": "22110E", "size": 1, "byte": 0, "length": 1, "scale": 1, "unit": "", "record": true, "panel": true, "some": true},
+    {"id": "battery.12v", "name": "12 V battery, at its sensor", "module": "7A2", "read": "221321", "size": 2, "byte": 0, "length": 2, "scale": 0.001, "unit": "V", "decimals": 1, "ignore": [0, 65535], "panel": true, "some": true},
+    {"id": "battery.12v.charge", "name": "12 V battery, charge left", "module": "7A2", "read": "221324", "size": 2, "byte": 0, "length": 2, "scale": 0.1, "unit": "%", "ignore": [0, 65535], "panel": true, "some": true},
+    {"id": "transmission.temperature", "name": "Transmission fluid temperature", "module": "7A3", "read": "2210D2", "size": 1, "byte": 0, "length": 1, "scale": 1, "unit": "°C", "offset": -50, "ignore": [0, 255], "panel": true, "some": true},
+    {"id": "odometer", "name": "Distance stored in the engine computer", "module": "7E0", "read": "2210E5", "size": 2, "byte": 0, "length": 2, "scale": 2, "unit": "km", "ignore": [0, 65535], "panel": true, "some": true},
+    {"id": "odometer.new", "name": "Distance stored in the engine computer", "module": "7A2", "read": "2210E5", "size": 2, "byte": 0, "length": 2, "scale": 2, "unit": "km", "ignore": [0, 65535], "panel": true, "some": true},
+    {"id": "tire.FL", "name": "Front left tire pressure (BRZ: rear left)", "module": "753", "read": "221022", "size": 4, "byte": 0, "length": 1, "scale": 1.3789514, "unit": "kPa", "ignore": [0, 255], "panel": true, "some": true},
+    {"id": "tire.FR", "name": "Front right tire pressure (BRZ: rear right)", "module": "753", "read": "221022", "size": 4, "byte": 1, "length": 1, "scale": 1.3789514, "unit": "kPa", "ignore": [0, 255], "panel": true, "some": true},
+    {"id": "tire.RR", "name": "Rear right tire pressure (BRZ: front right)", "module": "753", "read": "221022", "size": 4, "byte": 2, "length": 1, "scale": 1.3789514, "unit": "kPa", "ignore": [0, 255], "panel": true, "some": true},
+    {"id": "tire.RL", "name": "Rear left tire pressure (BRZ: front left)", "module": "753", "read": "221022", "size": 4, "byte": 3, "length": 1, "scale": 1.3789514, "unit": "kPa", "ignore": [0, 255], "panel": true, "some": true}
+  ]
+}

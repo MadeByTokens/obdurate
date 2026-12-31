@@ -1,0 +1,163 @@
+[
+  {
+    "id": "wheel-sensor",
+    "title": "{place} wheel speed sensor",
+    "codes": {
+      "C1401": {
+        "wheel": "FR",
+        "place": "Front right",
+        "wheelname": "front right",
+        "meaning": "{place} wheel speed sensor. The signal from this sensor is missing or makes no sense."
+      },
+      "C1402": {
+        "wheel": "FL",
+        "place": "Front left",
+        "wheelname": "front left",
+        "meaning": "{place} wheel speed sensor. The signal from this sensor is missing or makes no sense."
+      },
+      "C1403": {
+        "wheel": "RR",
+        "place": "Rear right",
+        "wheelname": "rear right",
+        "meaning": "{place} wheel speed sensor. The signal from this sensor is missing or makes no sense."
+      },
+      "C1404": {
+        "wheel": "RL",
+        "place": "Rear left",
+        "wheelname": "rear left",
+        "meaning": "{place} wheel speed sensor. The signal from this sensor is missing or makes no sense."
+      },
+      "C1405": {
+        "wheel": "FR",
+        "place": "Front right",
+        "wheelname": "front right",
+        "meaning": "{place} wheel speed sensor. The circuit of this sensor is open or shorted."
+      },
+      "C1406": {
+        "wheel": "FL",
+        "place": "Front left",
+        "wheelname": "front left",
+        "meaning": "{place} wheel speed sensor. The circuit of this sensor is open or shorted."
+      },
+      "C1407": {
+        "wheel": "RR",
+        "place": "Rear right",
+        "wheelname": "rear right",
+        "meaning": "{place} wheel speed sensor. The circuit of this sensor is open or shorted."
+      },
+      "C1408": {
+        "wheel": "RL",
+        "place": "Rear left",
+        "wheelname": "rear left",
+        "meaning": "{place} wheel speed sensor. The circuit of this sensor is open or shorted."
+      }
+    },
+    "start": "fault-now",
+    "unchecked": "the ABS unit, the ring that the sensor reads, and the long wire between them.",
+    "othersFrom": "OBDex",
+    "steps": {
+      "fault-now": {
+        "ask": "Does the car report a circuit fault for this sensor right now?",
+        "read": "wheel.fault.{wheel}",
+        "help": "Ignition on. This tells a fault that is present from one that comes and goes.",
+        "yes": "look",
+        "no": "came-back",
+        "unknown": "look"
+      },
+      "came-back": {
+        "ask": "Did the code or the warning light come back after the codes were cleared and the car was driven?",
+        "yes": "look",
+        "no": "comes-and-goes",
+        "unknown": "comes-and-goes"
+      },
+      "look": {
+        "ask": "Is the sensor wire at this wheel damaged, loose, corroded or unplugged?",
+        "help": "Follow the thin wire from the wheel hub to the body with a flashlight. Do not confuse it with the thicker rubber brake hose.",
+        "warn": "Park on level ground, ignition off. Do not go under a car that is held up only by a jack.",
+        "yes": "visible",
+        "no": "wiggle",
+        "unknown": "wiggle"
+      },
+      "wiggle": {
+        "ask": "Does the reading change when you gently move the wire and its plugs?",
+        "watch": "wheel.fault.{wheel}",
+        "help": "Hold each position for a second or two. A very short flicker can be missed.",
+        "warn": "Car in Park on level ground, ignition on, engine off. Keep hands and clothes clear of the wheel.",
+        "yes": "bad-contact",
+        "no": "tools",
+        "unknown": "tools"
+      },
+      "tools": {
+        "ask": "Do you have a multimeter, and a jack stand if the wheel has to come off?",
+        "yes": "measure-wire",
+        "no": "shop",
+        "unknown": "shop"
+      },
+      "measure-wire": {
+        "ask": "Is the wire good in all three tests?",
+        "help": "Unplug the short sensor wire at both ends. 1: each conductor end to end, under 1 Ω, also while you bend it. 2: between the two conductors, 10 kΩ or more. 3: each conductor to bare body metal, 10 kΩ or more.",
+        "warn": "Ignition off before you unplug anything. Use a jack stand if the wheel comes off.",
+        "yes": "supply",
+        "no": "bad-wire",
+        "unknown": "shop"
+      },
+      "supply": {
+        "ask": "Is there 8 to 14 V between the sensor supply pin of the body-side plug and bare body metal?",
+        "help": "Ignition on, sensor wire unplugged. The wiring diagram shows which pin is the supply.",
+        "warn": "Do not let the meter probes touch each other or both pins.",
+        "yes": "sensor",
+        "no": "upstream",
+        "unknown": "shop"
+      },
+      "visible": {
+        "result": "The wire or its plug has visible damage.",
+        "others": "the sensor itself, its supply, or the ABS unit.",
+        "next": "Whether cleaning the plug, or repairing or replacing the wire, is enough, before a sensor or hub is bought.",
+        "source": "Toyota repair manual for a model of the early 2010s. Check the values for yours.",
+        "shop": "The sensor wire at the {wheelname} wheel is damaged. What does repairing or replacing only the wire cost?"
+      },
+      "bad-contact": {
+        "result": "The reading changed when you moved the wire, which points to a bad contact in the wire or a plug.",
+        "others": "the sensor itself, its supply, or the ABS unit.",
+        "next": "Whether clean plugs or a new short sensor wire solve it, before a sensor or hub is bought.",
+        "source": "The change that the app saw while the wire moved.",
+        "shop": "The sensor reading at the {wheelname} wheel changes when the wire is moved. Could the wire or plug be the cause? Can you show me the reading before replacing the sensor or hub?"
+      },
+      "bad-wire": {
+        "result": "The measurements point to a broken or shorted sensor wire.",
+        "others": "the sensor itself, its supply, or the ABS unit.",
+        "next": "Whether the short sensor wire can be replaced alone.",
+        "source": "Toyota repair manual for a model of the early 2010s. Check the values for yours.",
+        "shop": "The short sensor wire at the {wheelname} wheel failed a resistance test. Do you find the same? What does only the wire cost?"
+      },
+      "sensor": {
+        "result": "The wire and its supply passed these tests, which points to the sensor itself.",
+        "others": "a wire that fails only sometimes, a corroded plug, or the ABS unit.",
+        "next": "Whether the sensor is sold alone: on some models it comes only with the hub and bearing. The other supply wire can be checked too, with the wiring diagram.",
+        "source": "Toyota repair manual for a model of the early 2010s. Check the values for yours.",
+        "shop": "The sensor wire and its supply at the {wheelname} wheel tested good. Please confirm that the sensor is bad, and tell me if it is sold without the hub."
+      },
+      "upstream": {
+        "result": "No supply was measured at the plug, which points to the wiring towards the ABS unit, or to the unit.",
+        "others": "a wrong pin or a measuring error, or a corroded plug.",
+        "next": "A check of the long wire to the ABS unit before the unit, which is the expensive part.",
+        "source": "Toyota repair manual for a model of the early 2010s. Check the values for yours.",
+        "shop": "There is no supply voltage at the {wheelname} wheel sensor plug. Please check the wiring to the ABS unit, and show me the result before replacing the unit."
+      },
+      "shop": {
+        "result": "The circuit needs measuring to tell the wire from the sensor.",
+        "others": "a damaged wire, a corroded plug, the sensor, its supply, or a damaged ring in the wheel bearing.",
+        "next": "Measurements of the short sensor wire and its supply voltage, before the sensor or hub is replaced.",
+        "source": "Toyota repair manual for a model of the early 2010s. Check the values for yours.",
+        "shop": "Please measure the short sensor wire and its supply voltage at the {wheelname} wheel, and show me the values before replacing any part."
+      },
+      "comes-and-goes": {
+        "result": "The car reports no fault right now. It may come and go.",
+        "others": "a damaged wire, a corroded plug, the sensor, its supply, or a damaged ring in the wheel bearing.",
+        "next": "How to find a fault that comes and goes. If the code returns, this guide can be started while the fault is present.",
+        "source": "No fault reported at the moment.",
+        "shop": "The {wheelname} wheel sensor shows no fault now. Please find the cause before replacing anything: clearing the code is not a repair."
+      }
+    }
+  }
+]
