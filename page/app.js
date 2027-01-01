@@ -9,7 +9,7 @@ import { workshopNote } from '../note.js';
 import { READS, clearedReport } from '../cleared.js';
 import { passGate } from './gate.js';
 import { createStore } from './store.js';
-import { codeHistory, showCodes } from './codes.js';
+import { codeHistory, otherModules, showCodes } from './codes.js';
 import { createLiveTable } from './live-table.js';
 import { createGuide } from './guide.js';
 import { createFast } from './fast.js';
@@ -134,7 +134,8 @@ async function start() {
   // The codes are shown at once; their explanations follow when they have been loaded.
   function refreshCodes() {
     const history = codeHistory(store.state, car.profile);
-    const show = () => showCodes($('codes'), history, {
+    const show = () => showCodes($('codes'), history, otherModules(store.state, car.profile), {
+      maker: car.profile.maker,
       disabled: car.isAsking,
       onClear: createClear({ car, nameOf, ask, status }),
       onGuide: (entry) => guide.open(entry),
@@ -234,7 +235,7 @@ async function start() {
   });
   // When it is done, the page moves to the codes.
   const readCodes = async () => {
-    if (!await checkCodes() && shown && shown.length) $('codes').scrollIntoView();
+    if (!await checkCodes() && $('codes').rows.length) $('codes').scrollIntoView();
   };
   $('check').addEventListener('click', readCodes);
   const fast = createFast({ open: $('fast'), panel: $('fastPanel'), choices: $('fastChoices'), close: $('fastClose') }, {

@@ -148,7 +148,7 @@ test('page', options, async (t) => {
       q('writeNote').click();
       await until(() => q('noteText').value);
       const note = q('noteText').value;
-      const codes = q('codes').innerText;
+      const codes = codesText();
       await press(q('wasCleared'));
       await press(q('scan'));
       return { banner: !q('demo').hidden, link: q('tryDemo').hidden, codes, note, cleared: q('cleared').innerText, status: q('status').textContent,
@@ -260,8 +260,57 @@ test('page', options, async (t) => {
       await press(q('check'));
       await until(() => document.querySelector('.explain'));
       window.fetch = real;
-      return q('codes').innerText;
+      return codesText();
     }, (codes) => { assert.match(codes, /P0171/); }),
+    page('an opened file shows its modules folded, also those without codes, and what is opened stays open', async () => {
+      const entry = (target, cmd, line) => ({ t: 1767312000000, target, cmd, lines: line ? [line] : [] });
+      const file = { app: 'obdurate', version: 2, started: '2026-01-02T00:00:00.000Z', live: [], events: [], vin: 'removed', maker: 'Toyota',
+        modules: ['7C4', '7B0', '780', '7E0'], codes: { stored: [], pending: [], permanent: [] }, checks: [],
+        entries: [entry('7DF', '03'), entry('7C4', '13', '7CC 04 53 01 94 12'), entry('7B0', '13', '7B8 02 53 00'), entry('780', '13', '788 03 7F 13 11')] };
+      const data = new DataTransfer();
+      data.items.add(new File([JSON.stringify(file)], 'scan.json'));
+      q('openFile').files = data.files;
+      q('openFile').dispatchEvent(new Event('change'));
+      await untilStored(() => q('status').textContent === 'File opened.');
+      const folds = () => [...q('codes').querySelectorAll('details.module')];
+      const closed = { open: folds().filter((d) => d.open).length, text: q('codes').innerText };
+      folds()[0].querySelector('summary').click();
+      q('language').value = 'fr';
+      q('language').dispatchEvent(new Event('change'));
+      await untilStored(() => /Lus, aucun code/.test(q('codes').innerText));
+      const kept = folds().map((d) => d.open);
+      q('language').value = 'en';
+      q('language').dispatchEvent(new Event('change'));
+      await untilStored(() => /Read, no codes/.test(q('codes').innerText));
+      return { closed, kept, all: codesText(), summary: q('summary').textContent, sent: fake.car.sent.length };
+    }, (r) => {
+      assert.equal(r.closed.open, 0);
+      assert.match(r.closed.text, /Air conditioning\s+Codes: B1412[^]*could not be read: 2[^]*not asked for codes yet: 1[^]*no codes reported: 1/);
+      assert.doesNotMatch(r.closed.text, /Stored:|ABS/);
+      assert.deepEqual(r.kept, [true, false, false, false]);
+      assert.match(r.all, /B1412 Stored[^]*could not be read: 2[^]*Engine \(standard codes\)[^]*no codes reported: 1[^]*ABS/);
+      assert.match(r.summary, /The engine trouble codes could not be read/);
+      assert.equal(r.sent, 0);
+    }),
+
+    page('a code without an explanation can be searched for, with the make and the code only', async () => {
+      fake.car.codes = { 780: [0x92, 0x34] };
+      localStorage.setItem('obdurate-modules', '["780"]');
+      await press(q('check'));
+      const known = { text: row('Airbag').innerText, links: [...row('Airbag').querySelectorAll('a')].map((a) => [a.href, a.target, a.rel]) };
+      q('make').value = 'other';
+      q('make').dispatchEvent(new Event('change'));
+      await until(() => /does not know the make/.test(codesText()));
+      return { known, vin: saved().vin, other: [...q('codes').querySelectorAll('.search a')].map((a) => a.href) };
+    }, (r) => {
+      assert.match(r.known.text, /B1234[^]*no explanation for this code[^]*Search Google: Toyota B1234[^]*receives the make and the code/);
+      assert.doesNotMatch(r.known.text, /Open Link/);
+      const google = 'https://www.google.com/search?q=';
+      assert.deepEqual(r.known.links, [`${google}Toyota%20%22B1234%22`, `${google}Toyota%20%22B1234%22%20site%3Astatic.nhtsa.gov`].map((url) => [url, '_blank', 'noopener noreferrer']));
+      assert.ok(r.vin && !JSON.stringify(r.known.links).includes(r.vin));
+      assert.equal(r.other.find((url) => url.includes('B1234')), `${google}%22B1234%22`);
+    }),
+
     page('the page downloads little, and explanations only when a code needs them', async () => {
       const loaded = () => performance.getEntriesByType('resource').map((e) => ({ name: new URL(e.name).pathname, size: e.decodedBodySize }))
         .filter((e) => !e.name.startsWith('/test/'));
@@ -272,6 +321,7 @@ test('page', options, async (t) => {
       await until(() => document.querySelector('.explain'));
       const codes = () => loaded().filter((e) => e.name.startsWith('/codes/'));
       const first = codes();
+      row('Engine'); // opens it
       const box = document.querySelector('.explain');
       box.open = true;
       box.querySelector('details').open = true;
@@ -640,11 +690,11 @@ test('page', options, async (t) => {
       fake.car.vin = '1FTESTVIN00000000';
       localStorage.setItem('obdurate-modules', '["7C4"]');
       await press(q('check'));
-      const unknown = q('codes').innerText;
+      const unknown = codesText();
       q('make').value = 'Toyota';
       q('make').dispatchEvent(new Event('change'));
-      await until(() => /Air conditioning/.test(q('codes').innerText)); // its file is downloaded first
-      const chosen = q('codes').innerText;
+      await until(() => /Air conditioning/.test(codesText())); // its file is downloaded first
+      const chosen = codesText();
       return { unknown, chosen, choices: q('make').textContent, first: name() };
     }, (r) => {
       assert.match(r.unknown, /Module 7C4/);
@@ -787,13 +837,13 @@ test('page', options, async (t) => {
       const refused = q('status').textContent;
       const file = { app: 'obdurate', version: 1, started: '2026-01-02T00:00:00.000Z', name: 'Old file', live: [], events: [],
         entries: [{ t: 1, target: '7C4', cmd: '13', lines: ['7CC 04 53 01 94 12'] }], vin: 'removed', maker: 'Toyota' };
-      const opened = { status: await openFile(file), name: q('name').value, codes: q('codes').innerText, list: q('sessions').innerText };
+      const opened = { status: await openFile(file), name: q('name').value, codes: codesText(), list: q('sessions').innerText };
       await pressStored(q('check'));
       const other = { notice: q('notice').textContent, checks: saved().checks.length, rows: q('sessions').rows.length };
       await untilStored(() => button('Open'));
       [...q('sessions').rows].find((r) => /First/.test(r.innerText)).querySelector('button').click();
       await untilStored(() => q('name').value === 'First');
-      const again = { notes: q('notes').value, codes: q('codes').innerText };
+      const again = { notes: q('notes').value, codes: codesText() };
       const rows = q('sessions').rows.length;
       await untilStored(() => !/First/.test(q('sessions').innerText));
       button('Delete').click();

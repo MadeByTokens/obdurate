@@ -120,7 +120,9 @@ can be in another language than the page, and has no VIN unless you add it.
 
 ## Clearing codes
 
-**Check codes** reads every module's trouble codes in a few seconds. **Clear** erases the
+**Check codes** reads every module's trouble codes in a few seconds. The list has one line per module;
+tap it for its codes, and a code's explanation for more. It also counts the modules that reported no codes and
+those that could not be read. An opened file shows the same list. **Clear** erases the
 stored codes of one module, so you can see which faults come back. It is the only
 command the app has for changing something, and:
 

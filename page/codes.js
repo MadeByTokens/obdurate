@@ -2,47 +2,79 @@
 import { msg, t, currentLanguage } from '../lang.js';
 import { add, addButton } from './element.js';
 import { guidesFor, meaningOf } from '../guides.js';
-import { moduleCodes, STANDARD } from '../messages.js';
+import { moduleReads, standardRead, STANDARD } from '../messages.js';
 
-// One item per module that ever had a code: { target, name, t, codes, lines, guides, canClear },
-// with texts as messages. A line is { code, meaning, state: [messages], bad }.
-function codeHistory(state, profile) {
+// What the full scan read, as one check per module, each with its own time.
+function scanChecks(state) {
+  const at = (t) => (Number.isFinite(t) ? new Date(t).toISOString() : state.started);
+  const checks = Object.entries(moduleReads(state.entries)).map(([target, r]) => (r.listed
+    ? { t: at(r.t), codes: { [target]: r.codes }, active: { [target]: r.active } }
+    : { t: at(r.t), codes: {}, active: {}, unknown: [target] }));
+  if (state.codes) { // the standard engine codes
+    const asked = standardRead(state.entries);
+    const codes = [...new Set(Object.values(state.codes).flat())];
+    checks.push({ t: at(asked && asked.t), active: {}, kinds: state.codes,
+      ...(asked && !asked.listed && !codes.length ? { codes: {}, unknown: [STANDARD] } : { codes: { [STANDARD]: codes } }) });
+  }
+  return checks;
+}
+
+// Every module asked for codes, by address, at its last check. Only from the session, so that
+// an opened file shows the same.
+function modulesOf(state) {
   const modules = Object.create(null);
-  const scan = { t: state.started, codes: {}, active: {} };
-  for (const [target, r] of Object.entries(moduleCodes(state.entries))) {
-    scan.codes[target] = r.codes;
-    scan.active[target] = r.active;
-    if (r.isNew) (scan.raw ||= {})[target] = { '19020D': ['59'] };
-  }
-  if (state.codes) { // the standard engine codes of the full scan
-    scan.kinds = state.codes;
-    scan.codes[STANDARD] = [...new Set(Object.values(state.codes).flat())];
-  }
-  for (const check of [scan, ...state.checks]) {
+  const moduleAt = (target) => (modules[target] ||= { seen: new Set(), cleared: new Set(), returned: new Set() });
+  const inOrder = [...scanChecks(state), ...state.checks].sort((a, b) => new Date(a.t) - new Date(b.t));
+  for (const check of inOrder) {
+    for (const target of check.unknown || []) Object.assign(moduleAt(target), { unread: true, asked: check.t });
     for (const [target, codes] of Object.entries(check.codes)) {
-      const m = modules[target] ||= { seen: new Set(), cleared: new Set(), returned: new Set() };
+      const m = moduleAt(target);
       const kinds = target === STANDARD ? check.kinds : null;
       // A permanent code stays after clearing, so it alone does not mean that a fault came back.
       const lasting = (code) => !!kinds && !kinds.stored.includes(code) && !kinds.pending.includes(code);
       codes.forEach((code) => { m.seen.add(code); if (m.cleared.has(code) && !lasting(code)) m.returned.add(code); });
       if (check.clear === target && check.accepted) m.cleared = new Set([...m.cleared, ...codes]);
-      Object.assign(m, { codes, kinds, active: check.active[target], t: check.t, clearable: codes.filter((code) => !lasting(code)) });
+      Object.assign(m, { codes, kinds, active: check.active[target], t: check.t, asked: check.t, unread: false, clearable: codes.filter((code) => !lasting(code)) });
     }
   }
+  return modules;
+}
+
+const nameOf = (profile, target) => profile.moduleNames[target] || msg('Module {id}', { id: target });
+
+// The modules without codes: { clean, unread, waiting: [{ name, t }], bodySkipped }
+function otherModules(state, profile) {
+  const modules = modulesOf(state);
+  const pick = (test) => Object.entries(modules).filter(([, m]) => !m.seen.size && test(m)).map(([target, m]) => ({ name: nameOf(profile, target), t: m.asked }));
+  const last = state.checks.filter((c) => !c.clear).at(-1);
+  return {
+    clean: pick((m) => !m.unread),
+    unread: pick((m) => m.unread),
+    waiting: (state.modules || []).filter((target) => !modules[target]).map((target) => ({ name: nameOf(profile, target) })),
+    bodySkipped: !!(last && last.bodySkipped) && !state.modules,
+  };
+}
+
+// One item per module that ever had a code: { target, name, t, codes, unread, lines, guides, canClear },
+// with texts as messages. A line is { code, meaning, state: [messages], short, bad }; `short` is
+// for the summary of the module, or null.
+function codeHistory(state, profile) {
   const kindOf = (kinds, code) => (kinds.stored.includes(code) ? msg('Stored: confirmed by the car')
     : kinds.pending.includes(code) ? msg('Pending: seen, but not confirmed yet')
       : msg('Permanent: it cannot be cleared. The car removes it after its own tests have passed'));
   const word = ({ codes, active, kinds, returned }, code) => {
-    if (!codes.includes(code)) return { state: [msg('Gone at the last check')], bad: false };
+    if (!codes.includes(code)) return { state: [msg('Gone at the last check')], short: null, bad: false };
     const now = kinds ? kindOf(kinds, code) : !active ? msg('Stored: present now or from the past') : active.includes(code) ? msg('PRESENT NOW') : msg('From the past, not present now');
     const came = returned.has(code) ? msg('CAME BACK after it was cleared: the car reports the fault again') : null;
-    return { state: came && (active || kinds) ? [came, now] : [came || now], bad: !!came || !!(active && active.includes(code)) };
+    const isNow = !!active && active.includes(code);
+    return { state: came && (active || kinds) ? [came, now] : [came || now], short: came ? msg('CAME BACK') : isNow ? msg('PRESENT NOW') : null, bad: !!came || isNow };
   };
-  return Object.entries(modules).filter(([, m]) => m.seen.size).map(([target, m]) => ({
+  return Object.entries(modulesOf(state)).filter(([, m]) => m.seen.size).map(([target, m]) => ({
     target,
-    name: profile.moduleNames[target] || msg('Module {id}', { id: target }),
+    name: nameOf(profile, target),
     t: m.t,
     codes: m.codes,
+    unread: m.unread,
     lines: [...m.seen].map((code) => ({ code, meaning: meaningOf(code, profile.guides), ...word(m, code) })),
     guides: guidesFor([...m.seen], profile.guides),
     canClear: !!m.clearable.length && !profile.secondAddress[target],
@@ -56,9 +88,24 @@ function addList(parent, title, items, lang) {
   items.forEach((item) => add(list, 'li', item));
 }
 
+// WebBLE on the iPhone may not react to a tap on a link to another site.
+function addLinkHint(parent) {
+  if (navigator.maxTouchPoints > 1 && /iPhone|iPad|Macintosh/.test(navigator.userAgent)) add(parent, 'small', t('If a link does not open, hold it and choose Open Link.'));
+}
+
+// Searches that send the make and the code, nothing else.
+function addSearch(block, code, maker) {
+  const words = `${maker || ''} ${code}`.trim();
+  const link = (text, more) => Object.assign(add(add(block, 'div', '', 'search'), 'a', text),
+    { href: `https://www.google.com/search?q=${encodeURIComponent(words.replace(code, `"${code}"`) + more)}`, target: '_blank', rel: 'noopener noreferrer' });
+  link(t('Search Google: {words}', { words }), '');
+  link(t('Search US bulletins of car makers: {words}', { words }), ' site:static.nhtsa.gov');
+  add(block, 'small', `${maker ? t('Google receives the make and the code.') : t('Google receives the code. The app does not know the make, so results can be about others.')} ${t('Websites can be wrong, and a code can mean something else in another model.')} `);
+  addLinkHint(block);
+}
+
 // The general explanation of a code, from OBDex. More, with the original sources, is loaded when it is opened.
-function addExplanation(block, code, { causes }, details) {
-  const box = add(block, 'details', '', 'explain');
+function addExplanation(box, code, { causes }, details) {
   add(box, 'summary', t('What it can mean, and what to discuss with an expert (in English)'));
   add(box, 'p', t("Everything in this part is from OBDex, an open database, and not from this app. How likely a cause is there is OBDex's own rating of the code in general: nobody has looked at your car."), 'warn');
   if (causes.length) addList(box, t('Causes that OBDex lists, with its rating'), causes.map(({ rating, text }) => `${text} (OBDex: ${rating})`), 'en');
@@ -79,30 +126,71 @@ function addExplanation(block, code, { causes }, details) {
       links.append(' ');
       Object.assign(add(links, 'a', new URL(url).hostname), { href: url, target: '_blank', rel: 'noopener noreferrer' });
     }
-    add(body, 'small', 'OBDex');
+    add(body, 'small', 'OBDex ');
+    addLinkHint(body);
   });
 }
 
+const checkedAt = (at) => t('checked {time}', { time: new Date(at).toLocaleString(currentLanguage()) });
+
+// The line that stays in sight: the module, its codes now, and what stands out.
+function addModuleSummary(fold, { name, codes, lines, unread }) {
+  const line = add(fold, 'summary', '');
+  add(line, 'strong', t(name));
+  const text = add(line, 'div', codes.length ? t('Codes:') : t('No codes at the last check. Earlier:'));
+  lines.filter(({ code }) => !codes.length || codes.includes(code)).forEach(({ code, short, bad }, i) => {
+    text.append(i ? ', ' : ' ');
+    add(text, 'span', short ? `${code} (${t(short)})` : code, bad ? 'bad' : '');
+  });
+  if (unread) add(line, 'div', t('Its codes could not be read at the last check. These are from before.'), 'bad');
+}
+
+// The modules without codes to show, by group: how many, and their names when opened.
+function addOthers(table, addFold, { clean, unread, waiting, bodySkipped }) {
+  const group = (id, title, about, modules) => {
+    if (!modules.length) return;
+    const fold = addFold(table.insertRow().insertCell(), id, 'module');
+    add(fold, 'summary', title);
+    add(fold, 'p', about);
+    const list = add(fold, 'ul', '');
+    for (const { name, t: at } of modules) add(list, 'li', at ? `${t(name)}, ${checkedAt(at)}` : t(name));
+  };
+  group('unread', t('Codes could not be read: {n}', { n: unread.length }), t('These modules did not give a list of codes that the app can read. They may have codes.'), unread);
+  group('waiting', t('Found, but not asked for codes yet: {n}', { n: waiting.length }), t('The full scan has not reached these modules. They may have codes.'), waiting);
+  group('clean', t('Read, no codes reported: {n}', { n: clean.length }), t('This does not prove that they are free of faults.'), clean);
+  if (bodySkipped) add(table.insertRow().insertCell(), 'small', t('Body modules were not searched for. Only a full scan does that.'));
+}
+
 // explain(code) gives the general explanation or null; details(code) resolves to more.
-function showCodes(table, history, { disabled, onClear, onGuide, explain = () => null, details }) {
+// What the user opened stays open when the table is drawn again.
+function showCodes(table, history, others, { maker, disabled, onClear, onGuide, explain = () => null, details }) {
+  const opened = new Set([...table.querySelectorAll('details[open][data-fold]')].map((d) => d.dataset.fold));
+  const addFold = (parent, id, className) => {
+    const fold = add(parent, 'details', '', className);
+    fold.dataset.fold = id;
+    fold.open = opened.has(id);
+    return fold;
+  };
   table.textContent = '';
   const button = (...what) => { addButton(...what).disabled = disabled; };
-  for (const { target, name, t: at, codes, lines, guides, canClear } of history) {
-    const cell = table.insertRow().insertCell();
-    add(cell, 'strong', t(name));
-    add(cell, 'small', ` ${t('checked {time}', { time: new Date(at).toLocaleString(currentLanguage()) })}`);
+  for (const item of history) {
+    const { target, t: at, codes, lines, guides, canClear } = item;
+    const cell = addFold(table.insertRow().insertCell(), target, 'module');
+    addModuleSummary(cell, item);
+    add(cell, 'small', checkedAt(at));
     for (const { code, meaning, state, bad } of lines) {
       const block = add(cell, 'div', '', 'code');
       add(block, 'strong', code);
       add(block, 'span', ` ${state.map((s) => t(s)).join('. ')}`, bad ? 'bad' : '');
       const general = explain(code);
-      const says = add(block, 'div', meaning ? t(meaning) : general ? general.title : t('No explanation in the app yet. Search for this code with the make of your car.'));
-      if (!meaning && general) says.lang = 'en';
-      if (general) addExplanation(block, code, general, details);
+      const says = add(block, 'div', meaning ? t(meaning) : general ? general.title : t('The app has no explanation for this code. Most such codes are specific to the make.'));
+      if (!meaning) { if (general) says.lang = 'en'; else addSearch(block, code, maker); }
+      if (general) addExplanation(addFold(block, `${target} ${code}`, 'explain'), code, general, details);
     }
     for (const guide of guides) button(cell, t('What could be checked? {guide}', { guide: guide.label }), () => onGuide(guide));
     if (canClear) button(cell, t('Clear'), () => onClear(target, codes), 'clear');
   }
+  addOthers(table, addFold, others);
 }
 
-export { codeHistory, showCodes };
+export { codeHistory, otherModules, showCodes };

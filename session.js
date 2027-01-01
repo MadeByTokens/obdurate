@@ -61,7 +61,7 @@ const isSession = shape({
   entries: listOf(shape({ target: module, cmd: command, lines: listOf(text), error: text }, ['target', 'cmd'])),
   live: listOf((x) => Array.isArray(x) && x.length === 3 && number(x[0]) && text(x[1]) && text(x[2])),
   codes: kinds, pids: listOf(text), modules: listOf(module), finished: date,
-  checks: listOf(shape({ t: date, codes: mapOf(module, codes), active: mapOf(module, orNull(codes)), kinds, clear: module }, ['t', 'codes', 'active'])),
+  checks: listOf(shape({ t: date, codes: mapOf(module, codes), active: mapOf(module, orNull(codes)), kinds, clear: module, unknown: listOf(module) }, ['t', 'codes', 'active'])),
   values: listOf(shape({ raw: mapOf(command, listOf(number)) }, ['raw'])),
   recordings: listOf(shape({})),
   guides: listOf(shape({ guide: text, title: text, codes, path: listOf(shape({ step: text, answer: text, by: text, seen: text }, ['step', 'answer', 'seen'])) }, ['guide', 'title', 'codes', 'path'])),

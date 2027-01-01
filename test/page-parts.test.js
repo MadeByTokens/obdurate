@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert';
 import { carFile } from './texts.js';
 import { createStore } from '../page/store.js';
-import { codeHistory } from '../page/codes.js';
+import { codeHistory, otherModules } from '../page/codes.js';
 import { buildProfile } from '../cars.js';
 const profile = buildProfile(carFile('common'), carFile('toyota'));
 
@@ -58,6 +58,28 @@ test('code history: gone, active, past, and what can be cleared', () => {
   assert.match(states('7DF')[0], /P0171 Stored/);
   assert.deepEqual(['7C4', '780', '784', '7DF'].map((t) => of(t).canClear), [true, true, false, true]);
   assert.equal(of('7E0'), undefined);
+});
+
+test('modules without codes: read, not readable, and not searched for, at the last check', () => {
+  const check = (t, codes, more) => ({ t, codes, active: {}, ...more });
+  const state = { started: 0, entries: [], checks: [
+    check(1, { '7C4': ['B1412'], '7B0': [], '780': [] }),
+    check(2, { '7B0': [] }, { unknown: ['7C4', '780'], bodySkipped: true }),
+  ] };
+  const names = (list) => list.map((m) => String(m.name));
+  const look = () => { const o = otherModules(state, profile); return [names(o.clean).length, names(o.unread).length, names(o.waiting), o.bodySkipped]; };
+  assert.deepEqual(look(), [1, 1, [], true]);
+  const [ac] = codeHistory(state, profile);
+  assert.deepEqual([ac.target, ac.unread, ac.codes, ac.t], ['7C4', true, ['B1412'], 1]);
+  state.modules = ['7E0'];
+  assert.deepEqual(look(), [1, 1, ['Engine'], false]);
+});
+
+test('code history: a full scan made after an older check is the newer one', () => {
+  const old = { t: '2026-01-01T00:00:00.000Z', codes: { '7C4': ['B1412'] }, active: { '7C4': null } };
+  const entries = [{ t: Date.parse('2026-02-01'), target: '7C4', cmd: '13', lines: ['7CC 02 53 00'] }];
+  const [ac] = codeHistory({ started: '2026-02-01T00:00:00.000Z', entries, checks: [old] }, profile);
+  assert.deepEqual([ac.codes, String(ac.lines[0].state)], [[], 'Gone at the last check']);
 });
 
 test('code history: engine codes by kind; a permanent code alone has not come back', () => {

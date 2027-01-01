@@ -32,7 +32,7 @@ An item in `live` is the last two digits of a standard request (`0C` = `010C`), 
 
 A check is `{t, codes, active, unknown, raw, kinds}`: `codes` lists them by module, `active` those
 present now (`null` if the module does not say), `unknown` the modules that gave no list, and `kinds`
-splits the standard engine codes. A clearing also has `clear` (the module), `warnings` (what the
+splits the standard engine codes. `bodySkipped` means that the search for modules left out the body modules. A clearing also has `clear` (the module), `warnings` (what the
 user was told and accepted), `reply`, and `accepted` or `error`. Checks of earlier sessions of the same car are carried along.
 
 Version 1 files have no `id`, `vin`, `notes`, `values` or `kinds`; the first ones have no `checks`.

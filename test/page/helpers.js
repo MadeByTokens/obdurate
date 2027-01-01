@@ -27,7 +27,10 @@ const asked = [];
 window.answer = true; // to every question; scenarios change it
 window.confirm = (text) => { asked.push(text); return window.answer; };
 const saved = () => JSON.parse(localStorage.getItem('obdurate-scan'));
-const row = (name) => [...q('codes').rows].find((r) => r.innerText.startsWith(name));
+// The modules are folded, and innerText leaves out what is folded: these open them first.
+const unfold = (part) => { for (const d of part.querySelectorAll('details.module')) d.open = true; return part; };
+const row = (name) => { const r = [...q('codes').rows].find((x) => x.innerText.startsWith(name)); return r && unfold(r); };
+const codesText = () => unfold(q('codes')).innerText;
 const press = async (element) => { element.click(); await finished(); };
 // The same for a tap that also puts a session in the database.
 const pressStored = async (element) => { element.click(); await untilStored(() => q('stop').disabled); await finished(); };
@@ -50,4 +53,4 @@ function scenario(run) {
   });
 }
 
-Object.assign(window, { fake, q, until, untilStored, finished, asked, saved, row, press, pressStored, startRecording, scenario, isReadOnly, use, vinOf, translatePage });
+Object.assign(window, { fake, q, until, untilStored, finished, asked, saved, row, codesText, press, pressStored, startRecording, scenario, isReadOnly, use, vinOf, translatePage });

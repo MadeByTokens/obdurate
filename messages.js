@@ -86,15 +86,30 @@ function codeReport(replies) {
   return { codes: [...new Set(all)], active: separate ? parseCodes(now) : null };
 }
 
-// Module codes found by a full scan: { target: { codes, active } }
-function moduleCodes(entries) {
-  const replies = {};
+// Whether a real code list is among the messages. A refusal must never look like "no codes".
+const listsCodes = (target, messages) => messages.some(({ data }) => (target === STANDARD ? data[0] === 0x43 && data.length >= 2
+  : (data[0] === 0x53 && data.length >= 2) || (data[0] === 0x59 && data[1] === 2 && data.length >= 3)));
+
+// Every module that a full scan asked for codes: { target: { codes, active, listed, t } }.
+// Without `listed` its codes are not known.
+function moduleReads(entries) {
+  const asked = {};
   for (const e of entries) {
-    if (!readsCodes(e.target, e.cmd) || e.error) continue;
-    (replies[e.target] ||= {})[e.cmd] = parseMessages(e.lines, e.target.includes('/'));
+    if (!readsCodes(e.target, e.cmd)) continue;
+    const { replies } = asked[e.target] ||= { t: e.t, replies: {} };
+    if (!e.error) replies[e.cmd] = parseMessages(e.lines || [], e.target.includes('/'));
   }
-  return Object.fromEntries(Object.entries(replies)
-    .map(([target, r]) => [target, codeReport(r)]).filter(([, r]) => r.codes.length));
+  return Object.fromEntries(Object.entries(asked).map(([target, { t, replies }]) => [target,
+    { ...codeReport(replies), listed: listsCodes(target, Object.values(replies).flat()), t }]));
+}
+
+// Module codes found by a full scan: { target: { codes, active } }
+const moduleCodes = (entries) => Object.fromEntries(Object.entries(moduleReads(entries)).filter(([, r]) => r.codes.length));
+
+// How the full scan's question for the stored engine codes went: { listed, t }, or null if it was not asked.
+function standardRead(entries) {
+  const asked = entries.filter((e) => e.target === STANDARD && e.cmd === KINDS.stored);
+  return asked.length ? { t: asked[0].t, listed: asked.some((e) => listsCodes(STANDARD, parseMessages(e.lines || []))) } : null;
 }
 
 function vinIn(messages) {
@@ -106,5 +121,5 @@ const vinOf = (entries) => vinIn(entries.filter((e) => e.cmd === '0902').flatMap
 
 export {
   hex, range, isLong, parseMessages, parseCodes, STANDARD, isAddress, KINDS, CODE_READS, NEW_CODE_READ,
-  readsCodes, isNewKind, refusal, codeReport, moduleCodes, vinIn, vinOf,
+  readsCodes, isNewKind, refusal, codeReport, listsCodes, moduleReads, moduleCodes, standardRead, vinIn, vinOf,
 };

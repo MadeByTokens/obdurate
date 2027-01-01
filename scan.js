@@ -2,7 +2,7 @@
 // messages.js reads the raw frames that come back, live.js repeats values, clear.js clears codes.
 // Every raw reply is kept, so anything not decoded here can be decoded later.
 import { msg, Failure } from './lang.js';
-import { hex, range, isLong, parseMessages, parseCodes, STANDARD, KINDS, CODE_READS, NEW_CODE_READ, refusal, codeReport, vinIn } from './messages.js';
+import { hex, range, isLong, parseMessages, parseCodes, STANDARD, KINDS, CODE_READS, NEW_CODE_READ, refusal, codeReport, listsCodes, vinIn } from './messages.js';
 
 // Texts for the user are messages: English when saved, translated when shown.
 
@@ -326,9 +326,7 @@ class Scanner {
         throw new StopScan('Module {id} did not answer. Is the ignition on?', { id: target });
       }
       // Only a real code list counts. A refusal must never look like "no codes".
-      const isList = target === STANDARD ? replies[KINDS.stored].some(({ data }) => data[0] === 0x43 && data.length >= 2)
-        : lists() || replies[NEW_CODE_READ].some(({ data }) => data[0] === 0x59 && data.length >= 3);
-      if (!isList) {
+      if (!listsCodes(target, Object.values(replies).flat())) {
         check.unknown.push(target);
         return;
       }
@@ -347,6 +345,7 @@ class Scanner {
   async checkCodes(known) {
     const modules = known || await this.discover({ body: false });
     const check = await this.readCodes([STANDARD, ...modules]);
+    if (!known && !this.long) check.bodySkipped = true; // the search above left them out
     this.state.checks.push(check);
     this.save();
     return check;
