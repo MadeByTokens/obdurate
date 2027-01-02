@@ -277,18 +277,18 @@ test('page', options, async (t) => {
       folds()[0].querySelector('summary').click();
       q('language').value = 'fr';
       q('language').dispatchEvent(new Event('change'));
-      await untilStored(() => /Modules sans code/.test(q('codes').innerText));
+      await untilStored(() => /aucun code d'anomalie/.test(q('codes').innerText));
       const kept = folds().map((d) => d.open);
       q('language').value = 'en';
       q('language').dispatchEvent(new Event('change'));
-      await untilStored(() => /with no codes/.test(q('codes').innerText));
+      await untilStored(() => /no trouble codes/.test(q('codes').innerText));
       return { closed, kept, all: codesText(), summary: q('summary').textContent, sent: fake.car.sent.length };
     }, (r) => {
       assert.equal(r.closed.open, 0);
-      assert.match(r.closed.text, /Air conditioning\s+Codes: B1412[^]*could not be read: 2[^]*not asked for codes yet: 1[^]*Modules with no codes reported: 1/);
-      assert.doesNotMatch(r.closed.text, /Stored:|ABS/);
-      assert.deepEqual(r.kept, [true, false, false, false]);
-      assert.match(r.all, /B1412 Stored[^]*could not be read: 2[^]*Engine \(standard codes\)[^]*no codes reported: 1[^]*ABS/);
+      assert.match(r.closed.text, /^Parts of the car that reported a problem\s+Air conditioning\s+Codes: B1412[^]*Airbag: codes could not be read[^]*Engine: not asked yet[^]*Parts that answered: no trouble codes[^]*ABS \/ stability: no trouble codes/);
+      assert.doesNotMatch(r.closed.text, /Stored:|Earlier problems/);
+      assert.deepEqual(r.kept, [true]);
+      assert.match(r.all, /B1412 Stored[^]*Engine \(standard codes\): codes could not be read/);
       assert.match(r.summary, /The engine trouble codes could not be read/);
       assert.equal(r.sent, 0);
     }),
@@ -391,7 +391,7 @@ test('page', options, async (t) => {
         for (const d of fold.querySelectorAll('details')) d.open = true;
         return { text: fold.innerText, alerts: [...fold.querySelectorAll('.alert')].map((r) => r.innerText) };
       };
-      return { abs: await open('ABS / stability'), engine: await open('Engine'), sent: fake.car.sent.length };
+      return { abs: await open('ABS / stability: no trouble codes'), engine: await open('Engine: no trouble codes'), sent: fake.car.sent.length };
     }, (r) => {
       assert.match(r.abs.text, /not live values[^]*Values[^]*Front right wheel sensor\s+CIRCUIT FAULT[^]*about itself[^]*ABCDE[^]*cannot translate: 3[^]*1A81: 41 42 43 44 45\n1A8C: 53 45 52 49 41\n21A7: 12 34/);
       assert.doesNotMatch(r.abs.text, /SERIA/); // only as it came, under the warning
@@ -432,7 +432,7 @@ test('page', options, async (t) => {
       assert.deepEqual(r.start.filter((e) => e.name.startsWith('/codes/')), []);
       // The guides may have begun to load: they follow as soon as the page is ready.
       // So do two parts of the app.
-      const later = ['/cars/guides/common.json', '/note.js', '/page/my-car.js', '/page/inside.js', '/page/cleared.js'];
+      const later = ['/cars/guides/common.json', '/note.js', '/page/my-car.js', '/page/inside.js', '/page/cleared.js', '/page/agent.js'];
       const start = r.start.filter((e) => !later.includes(e.name));
       assert.ok(later.slice(1).every((name) => fs.statSync(path.join(root, name)).size < 5000));
       assert.deepEqual(start.map((e) => e.name).filter((n) => n.startsWith('/cars/')).sort(), ['/cars/common.json', '/cars/index.json']);

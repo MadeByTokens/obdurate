@@ -21,7 +21,7 @@ function scanChecks(state) {
 
 // Every module asked for codes, by address, at its last check. Only from the session, so that
 // an opened file shows the same.
-function modulesOf(state) {
+function modulesOf(state, { secondAddress }) {
   const modules = Object.create(null);
   const moduleAt = (target) => (modules[target] ||= { seen: new Set(), cleared: new Set(), returned: new Set() });
   const inOrder = [...scanChecks(state), ...state.checks].sort((a, b) => new Date(a.t) - new Date(b.t));
@@ -37,25 +37,34 @@ function modulesOf(state) {
       Object.assign(m, { codes, kinds, active: check.active[target], t: check.t, asked: check.t, unread: false, clearable: codes.filter((code) => !lasting(code)) });
     }
   }
+  // Two known addresses of one module are shown as one, unless the second told something else.
+  for (const [second, main] of Object.entries(secondAddress)) {
+    const [a, b] = [modules[main], modules[second]];
+    if (!a || !b || a.unread || b.unread || [...b.seen].some((code) => !a.seen.has(code))) continue;
+    const isSame = a.codes.length === b.codes.length && b.codes.every((code) => a.codes.includes(code));
+    if (!isSame && new Date(b.asked) >= new Date(a.asked)) continue;
+    a.ids = [main, second];
+    delete modules[second];
+  }
   return modules;
 }
 
 const nameOf = (profile, target) => profile.moduleNames[target] || msg('Module {id}', { id: target });
 
-// The modules without codes: { clean, unread, waiting: [{ target, name, t }], bodySkipped }
+// The modules without codes: { clean, unread, waiting: [{ target, name, t, ids }], bodySkipped }
 function otherModules(state, profile) {
-  const modules = modulesOf(state);
-  const pick = (test) => Object.entries(modules).filter(([, m]) => !m.seen.size && test(m)).map(([target, m]) => ({ target, name: nameOf(profile, target), t: m.asked }));
+  const modules = modulesOf(state, profile);
+  const pick = (test) => Object.entries(modules).filter(([, m]) => !m.seen.size && test(m)).map(([target, m]) => ({ target, name: nameOf(profile, target), t: m.asked, ids: m.ids }));
   const last = state.checks.filter((c) => !c.clear).at(-1);
   return {
     clean: pick((m) => !m.unread),
     unread: pick((m) => m.unread),
-    waiting: (state.modules || []).filter((target) => !modules[target]).map((target) => ({ target, name: nameOf(profile, target) })),
+    waiting: (state.modules || []).filter((target) => !modules[target] && !modules[profile.secondAddress[target]]).map((target) => ({ target, name: nameOf(profile, target) })),
     bodySkipped: !!(last && last.bodySkipped) && !state.modules,
   };
 }
 
-// One item per module that ever had a code: { target, name, t, codes, unread, lines, guides, canClear },
+// One item per module that ever had a code: { target, name, t, ids, codes, unread, lines, guides, canClear },
 // with texts as messages. A line is { code, meaning, state: [messages], short, bad }; `short` is
 // for the summary of the module, or null.
 function codeHistory(state, profile) {
@@ -69,10 +78,11 @@ function codeHistory(state, profile) {
     const isNow = !!active && active.includes(code);
     return { state: came && (active || kinds) ? [came, now] : [came || now], short: came ? msg('CAME BACK') : isNow ? msg('PRESENT NOW') : null, bad: !!came || isNow };
   };
-  return Object.entries(modulesOf(state)).filter(([, m]) => m.seen.size).map(([target, m]) => ({
+  return Object.entries(modulesOf(state, profile)).filter(([, m]) => m.seen.size).map(([target, m]) => ({
     target,
     name: nameOf(profile, target),
     t: m.t,
+    ids: m.ids, // if it has two addresses
     codes: m.codes,
     unread: m.unread,
     lines: [...m.seen].map((code) => ({ code, meaning: meaningOf(code, profile.guides), ...word(m, code) })),
@@ -146,20 +156,7 @@ function addModuleSummary(fold, { name, codes, lines, unread }) {
   if (unread) add(line, 'div', t('Its codes could not be read at the last check. These are from before.'), 'bad');
 }
 
-// The modules without codes to show, by group: how many, and each of them when opened.
-function addOthers(table, addFold, addInside, { clean, unread, waiting, bodySkipped }) {
-  const group = (id, title, about, modules) => {
-    if (!modules.length) return;
-    const fold = addFold(table.insertRow().insertCell(), id, 'module');
-    add(fold, 'summary', title);
-    add(fold, 'p', about);
-    for (const { target, name, t: at } of modules) addInside(fold, target, t(name), at ? checkedAt(at) : '');
-  };
-  group('unread', t('Modules whose codes could not be read: {n}', { n: unread.length }), t('These modules did not give a list of codes that the app can read. They may have codes.'), unread);
-  group('waiting', t('Modules found, but not asked for codes yet: {n}', { n: waiting.length }), t('The full scan has not reached these modules. They may have codes.'), waiting);
-  group('clean', t('Modules with no codes reported: {n}', { n: clean.length }), t('This does not prove that they are free of faults.'), clean);
-  if (bodySkipped) add(table.insertRow().insertCell(), 'small', t('Body modules were not searched for. Only a full scan does that.'));
-}
+const addAddresses = (parent, ids) => { if (ids) add(parent, 'small', ` ${t('Read at two addresses: {ids}', { ids: ids.join(', ') })}`); };
 
 // explain(code) gives the general explanation or null; details(code) resolves to more.
 // inside(box, target) shows what else is known about a module, when the user opens that.
@@ -172,20 +169,27 @@ function showCodes(table, history, others, { car, disabled, onClear, onGuide, in
     fold.open = opened.has(id);
     return fold;
   };
-  const addInside = (parent, target, title, note) => {
+  const addInside = (parent, target, title, at, ids) => {
     const fold = addFold(parent, `${target} inside`, 'inside');
     add(fold, 'summary', title);
-    if (note) add(fold, 'small', note);
+    if (at) add(fold, 'small', checkedAt(at));
+    addAddresses(fold, ids);
     const box = add(fold, 'div');
     fold.addEventListener('toggle', () => { if (fold.open && !box.textContent) inside(box, target); });
   };
   table.textContent = '';
   const button = (...what) => { addButton(...what).disabled = disabled; };
-  for (const item of history) {
-    const { target, t: at, codes, lines, guides, canClear } = item;
+  const heading = (title, about) => {
+    const cell = table.insertRow().insertCell();
+    add(cell, 'h3', title);
+    if (about) add(cell, 'small', about);
+  };
+  const addModule = (item) => {
+    const { target, t: at, ids, codes, lines, guides, canClear } = item;
     const cell = addFold(table.insertRow().insertCell(), target, 'module');
     addModuleSummary(cell, item);
     add(cell, 'small', checkedAt(at));
+    addAddresses(cell, ids);
     for (const { code, meaning, state, bad } of lines) {
       const block = add(cell, 'div', '', 'code');
       searchLink(add(block, 'strong'), code, [car.year, car.make, car.model], code);
@@ -198,11 +202,24 @@ function showCodes(table, history, others, { car, disabled, onClear, onGuide, in
     }
     add(cell, 'p', `${car.make ? t('Google receives the words in the link.') : t('Google receives the code. The app does not know the make, so results can be about others.')} ${t('Websites can be wrong, and a code can mean something else in another model.')} `, 'note');
     addLinkHint(cell.lastChild);
-    addInside(cell, target, t('Values and other data of this module'));
+    addInside(cell, target, t('See its values'));
     for (const guide of guides) button(cell, t('What could be checked? {guide}', { guide: guide.label }), () => onGuide(guide));
     if (canClear) button(cell, t('Clear'), () => onClear(target, codes), 'clear');
-  }
-  addOthers(table, addFold, addInside, others);
+  };
+  const group = (items, show, ...title) => {
+    if (!items.length) return;
+    heading(...title);
+    items.forEach(show);
+  };
+  const line = (text) => ({ target, name, t: at, ids }) => addInside(table.insertRow().insertCell(), target, text(t(name)), at, ids);
+  const { clean, unread, waiting, bodySkipped } = others;
+  group(history.filter((m) => m.codes.length), addModule, t('Parts of the car that reported a problem'));
+  group(unread, line((name) => t('{name}: codes could not be read', { name })), t('Parts whose codes could not be read'), t('They answered, but not with a list of codes that the app can read. They may have codes.'));
+  group(waiting, line((name) => t('{name}: not asked yet', { name })), t('Parts not asked for codes yet'), t('The full scan has not reached them. They may have codes.'));
+  group(history.filter((m) => !m.codes.length), addModule, t('Earlier problems, gone at the last check'));
+  group(clean, line((name) => t('{name}: no trouble codes', { name })), t('Parts that answered: no trouble codes'),
+    t('A car only stores a code when it notices a problem. No code is the normal answer, but it does not prove that nothing is wrong.'));
+  if (bodySkipped) add(table.insertRow().insertCell(), 'small', t('Body modules were not searched for. Only a full scan does that.'));
 }
 
 export { codeHistory, otherModules, showCodes };

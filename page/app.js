@@ -16,7 +16,6 @@ import { createNote } from './note.js';
 import { createSharing } from './sharing.js';
 import { createArchive } from './archive.js';
 import { createSessions } from './sessions.js';
-import { agentTools, offerTools } from './agent.js';
 import { createReader, createOffline } from './offline.js';
 import { showCredits } from './credits.js';
 import { createLanguage } from './language.js';
@@ -314,7 +313,8 @@ async function start() {
     answerIn: $('language').selectedOptions[0] ? $('language').selectedOptions[0].textContent : 'English',
     explain: codeTexts.explain, withVin: !$('aiNoVin').checked, withSerials: !$('aiNoSerials').checked,
   });
-  offerTools(document.modelContext, agentTools({
+  // Most browsers have nothing for agents, so they do not load this.
+  if (document.modelContext) import('./agent.js').then(({ agentTools, offerTools }) => offerTools(document.modelContext, agentTools({
     read: textForAi,
     async explain(code) {
       const [, details] = await Promise.all([codeTexts.load([code]), codeTexts.details(code)]);
@@ -322,7 +322,7 @@ async function start() {
       // An agent has to see whose words these are, above all the ratings.
       return known && { code, from: 'OBDex', title: known.title, causes: known.causes.map((c) => ({ cause: c.text, ratingByOBDex: c.rating })), ...details };
     },
-  })).then((offered) => { $('agentNote').hidden = !offered; }).catch((e) => log(`Agent tools not offered: ${errorText(e)}`));
+  }))).then((offered) => { $('agentNote').hidden = !offered; }).catch((e) => log(`Agent tools not offered: ${errorText(e)}`));
   $('copyAi').addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(textForAi());

@@ -31,7 +31,7 @@ async function downloadApp() {
   const others = Object.keys(languages).filter((code) => code !== 'en');
   const own = [...html.matchAll(/<(?:script|img|link rel="(?:icon|apple-touch-icon|stylesheet)")[^>]* (?:src|href)="([^":]+)"/g)].map((m) => m[1]);
   await Promise.all([
-    ...[...own, 'demo-car.js', 'note.js', 'page/my-car.js', 'page/inside.js', 'page/cleared.js', 'credits.json', 'codes/index.json'].map(get),
+    ...[...own, 'demo-car.js', 'note.js', 'page/my-car.js', 'page/inside.js', 'page/cleared.js', 'page/agent.js', 'credits.json', 'codes/index.json'].map(get),
     ...names.map(async (name) => {
       const { more, guides } = await json(`cars/${name}.json`);
       const texts = typeof guides === 'string' ? others.map((code) => guides.replace('guides/', `guides/${code}/`)) : [];

@@ -56,7 +56,8 @@ test('code history: gone, active, past, and what can be cleared', () => {
   assert.deepEqual(states('7C4'), ['B1412 Gone at the last check', 'B1421 PRESENT NOW']);
   assert.deepEqual([of('7C4').t, states('780')[0]], [2, 'B1000 From the past, not present now']);
   assert.match(states('7DF')[0], /P0171 Stored/);
-  assert.deepEqual(['7C4', '780', '784', '7DF'].map((t) => of(t).canClear), [true, true, false, true]);
+  assert.deepEqual(['7C4', '780', '7DF'].map((t) => of(t).canClear), [true, true, true]);
+  assert.deepEqual([of('784'), of('780').ids], [undefined, ['780', '784']]); // one airbag module
   assert.equal(of('7E0'), undefined);
 });
 
@@ -73,6 +74,23 @@ test('modules without codes: read, not readable, and not searched for, at the la
   assert.deepEqual([ac.target, ac.unread, ac.codes, ac.t], ['7C4', true, ['B1412'], 1]);
   state.modules = ['7E0'];
   assert.deepEqual(look(), [1, 1, ['Engine'], false]);
+});
+
+test('two addresses of one module are one entry, unless they tell different things', () => {
+  const look = (...checks) => {
+    const state = { started: 0, entries: [], checks: checks.map(([t, codes, unknown]) => ({ t, codes, unknown, active: {} })) };
+    const { clean, unread, waiting } = otherModules({ ...state, modules: ['780', '784'] }, profile);
+    const ids = (list) => list.map((m) => m.target);
+    return [codeHistory(state, profile).map((m) => `${m.target}: ${m.codes}`), ids(clean), ids(unread), ids(waiting)];
+  };
+  assert.deepEqual(look([1, { 780: ['B1000'], 784: ['B1000'] }]), [['780: B1000'], [], [], []]);
+  assert.deepEqual(look([1, { 780: [], 784: [] }]), [[], ['780'], [], []]);
+  // Only the main address is read again after a clear: that is the newer answer.
+  assert.deepEqual(look([1, { 780: ['B1000'], 784: ['B1000'] }], [2, { 780: [] }]), [['780: '], [], [], []]);
+  // Nothing that only one of them tells may disappear.
+  assert.deepEqual(look([1, { 780: [], 784: ['B1000'] }]), [['784: B1000'], ['780'], [], []]);
+  assert.deepEqual(look([1, { 780: ['B1000'], 784: ['B1000'] }], [2, { 780: [], 784: ['B1000'] }]), [['780: ', '784: B1000'], [], [], []]);
+  assert.deepEqual(look([1, { 780: [] }, ['784']]), [[], ['780'], ['784'], []]);
 });
 
 test('code history: a full scan made after an older check is the newer one', () => {
