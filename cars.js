@@ -19,7 +19,7 @@ function decode(v, bytes) {
   if (v.ignore && v.ignore.includes(raw)) return null; // how the module says "not known"
   const number = v.signed && bytes[from] > 127 ? raw - 256 ** v.length : raw;
   const value = number * v.scale + (v.offset || 0);
-  return { id: v.id, name: v.name, value, text: `${value.toFixed(v.decimals || 0)} ${v.unit}`.trim(), alert: false, isState: false };
+  return { id: v.id, name: v.name, value, text: `${value.toFixed(v.decimals || 0).replace(/^-(?=[0.]+$)/, '')} ${v.unit}`.trim(), alert: false, isState: false };
 }
 
 // Values that come in the same reply are asked for once.

@@ -95,6 +95,19 @@ test('values are decoded; a reply of the wrong size gives nothing', () => {
   assert.deepEqual(text('0C', [1]), []);
 });
 
+test('Toyota power steering and air conditioning: numbers below zero, and states in the last bit', () => {
+  const text = (key, bytes) => toyota.decode(key, bytes).map((v) => v.text);
+  assert.deepEqual(text('7A1 210B', [0x02, 0x80]), ['12.6 V']);
+  assert.deepEqual(text('7A1 2107', [0xff, 0x9c]), ['-1.00 A']);
+  assert.deepEqual(text('7A1 210A', [0x02, 0x58]), ['10 °C']);
+  assert.deepEqual([text('7A1 2142', [1]), text('7A1 2142', [0])], [['Recorded'], ['Not recorded']]);
+  assert.deepEqual([text('7C4 2122', [100]), text('7C4 214C', [0x81, 0xf4])], [['12 °C'], ['5 °C']]);
+  assert.deepEqual(text('7C4 2153', [100]), ['1014 kPa']);
+  assert.deepEqual(text('7C4 2122', [66]), ['0 °C']);
+  assert.deepEqual(text('7B0 211F', [0x80]), ['Released', 'Pressed']);
+  assert.deepEqual(text('7A1 210B', [0x02]), []);
+});
+
 test('values of some model years: the reply length decides, and "not known" is no reading', () => {
   const values = (key, bytes) => toyota.decode(key, bytes).map((v) => v.text);
   const counts = (size) => values('7E0 2145', Array.from({ length: size }, (_, i) => i));

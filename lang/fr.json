@@ -402,5 +402,6 @@
   "Checking once more before clearing ({module})": "Dernière vérification avant l'effacement ({module})",
   "The wait was skipped. If the ignition was turned on a moment ago, modules may still be starting.": "L'attente a été sautée. Si le contact vient d'être mis, des modules sont peut-être encore en train de démarrer.",
   "This waits {s} seconds first, to give the car's modules time to start. It is our own precaution: we do not know what the car maker requires.": "Il y aura d'abord une attente de {s} secondes, pour laisser aux modules le temps de démarrer. C'est notre propre précaution : nous ne savons pas ce que le constructeur exige.",
-  "You see a countdown: you can skip it, or tap Stop while it runs to clear nothing.": "Un compte à rebours s'affiche : vous pouvez le sauter, ou toucher Arrêter pendant qu'il défile pour ne rien effacer."
+  "You see a countdown: you can skip it, or tap Stop while it runs to clear nothing.": "Un compte à rebours s'affiche : vous pouvez le sauter, ou toucher Arrêter pendant qu'il défile pour ne rien effacer.",
+  "Where some Toyota power steering, air conditioning and brake pedal values are in a reply, and their scale. The names are ours.": "Où se trouvent, dans une réponse, certaines valeurs Toyota de la direction assistée, de la climatisation et de la pédale de frein, et leur échelle. Les noms sont les nôtres."
 }

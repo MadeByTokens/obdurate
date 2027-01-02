@@ -21,7 +21,23 @@
     {"id": "light.abs", "name": "ABS warning light", "module": "7B0", "read": "213D", "size": 2, "bits": [0], "on": "ON", "off": "Off", "alert": true, "panel": true},
     {"id": "light.brake", "name": "Red brake light", "module": "7B0", "read": "213D", "size": 2, "bits": [1], "on": "ON", "off": "Off", "alert": true, "panel": true},
     {"id": "brake.parking", "name": "Parking brake", "module": "7B0", "read": "211F", "size": 1, "bits": [1], "on": "Applied", "off": "Released", "alert": false, "panel": true},
-    {"id": "brake.fluid", "name": "Brake fluid switch", "module": "7B0", "read": "211D", "size": 1, "bits": [1], "on": "LOW", "off": "Not low (check the tank too: not confirmed on every car)", "alert": true, "panel": true}
+    {"id": "brake.fluid", "name": "Brake fluid switch", "module": "7B0", "read": "211D", "size": 1, "bits": [1], "on": "LOW", "off": "Not low (check the tank too: not confirmed on every car)", "alert": true, "panel": true},
+    {"id": "brake.pedal", "name": "Brake pedal", "module": "7B0", "read": "211F", "size": 1, "bits": [0], "on": "Pressed", "off": "Not pressed"},
+    {"id": "steering.supply", "name": "Power steering supply voltage", "module": "7A1", "read": "210B", "size": 2, "byte": 0, "length": 2, "scale": 0.0197, "unit": "V", "decimals": 1},
+    {"id": "steering.motor.voltage", "name": "Power steering motor voltage", "module": "7A1", "read": "2119", "size": 2, "byte": 0, "length": 2, "scale": 0.049, "unit": "V", "decimals": 1},
+    {"id": "steering.motor.current", "name": "Power steering motor current", "module": "7A1", "read": "2107", "size": 2, "byte": 0, "length": 2, "scale": 0.01, "unit": "A", "decimals": 2, "signed": true},
+    {"id": "steering.torque", "name": "Force on the steering wheel", "module": "7A1", "read": "2115", "size": 2, "byte": 0, "length": 2, "scale": 0.01, "unit": "N·m", "decimals": 2, "signed": true},
+    {"id": "steering.temperature", "name": "Power steering temperature", "module": "7A1", "read": "210A", "size": 2, "byte": 0, "length": 2, "scale": 0.1, "offset": -50, "unit": "°C"},
+    {"id": "steering.assist", "name": "Power steering assistance", "module": "7A1", "read": "2157", "size": 1, "bits": [7], "on": "Working", "off": "Not working now (normal with the engine off)"},
+    {"id": "steering.overheated", "name": "Power steering: overheating", "module": "7A1", "read": "2142", "size": 1, "bits": [7], "on": "Recorded", "off": "Not recorded"},
+    {"id": "steering.low", "name": "Power steering: low supply voltage", "module": "7A1", "read": "2144", "size": 1, "bits": [7], "on": "Recorded", "off": "Not recorded"},
+    {"id": "steering.low.count", "name": "Power steering: times that low battery voltage was recorded", "module": "7A1", "read": "2148", "size": 2, "byte": 0, "length": 2, "scale": 1, "unit": ""},
+    {"id": "steering.rpm.lost", "name": "Power steering: engine speed signal interrupted", "module": "7A1", "read": "2145", "size": 1, "bits": [7], "on": "Recorded", "off": "Not recorded"},
+    {"id": "steering.speed.invalid", "name": "Power steering: car speed signal not valid", "module": "7A1", "read": "2147", "size": 1, "bits": [7], "on": "Recorded", "off": "Not recorded"},
+    {"id": "ac.outside", "name": "Outside temperature, at the air conditioning", "module": "7C4", "read": "2122", "size": 1, "byte": 0, "length": 1, "scale": 0.35, "offset": -23.3, "unit": "°C"},
+    {"id": "ac.evaporator", "name": "Air conditioning evaporator temperature", "module": "7C4", "read": "214B", "size": 1, "byte": 0, "length": 1, "scale": 0.35, "offset": -29.7, "unit": "°C"},
+    {"id": "ac.evaporator.target", "name": "Air conditioning evaporator temperature, target", "module": "7C4", "read": "214C", "size": 2, "byte": 0, "length": 2, "scale": 0.01, "offset": -327.68, "unit": "°C"},
+    {"id": "ac.pressure", "name": "Air conditioning refrigerant pressure", "module": "7C4", "read": "2153", "size": 1, "byte": 0, "length": 1, "scale": 14.71, "offset": -456.68, "unit": "kPa"}
   ],
   "guides": "guides/toyota"
 }
