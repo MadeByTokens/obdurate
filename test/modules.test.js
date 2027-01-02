@@ -34,3 +34,12 @@ test('the tools still find what they import', async () => {
     }
   }
 });
+
+test('the page version matches package.json and package-lock.json', () => {
+  const pkg = JSON.parse(read('package.json'));
+  const lock = JSON.parse(read('package-lock.json'));
+  assert.match(pkg.version, /^\d+\.\d+\.\d+$/);
+  assert.equal(lock.version, pkg.version);
+  assert.equal(lock.packages[''].version, pkg.version);
+  assert.ok(read('index.html').includes(`<span id="versionNumber">v${pkg.version}</span>`));
+});

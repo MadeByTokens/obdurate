@@ -404,5 +404,6 @@
   "This waits {s} seconds first, to give the car's modules time to start. It is our own precaution: we do not know what the car maker requires.": "Antes haverá uma espera de {s} segundos, para dar aos módulos tempo para iniciar. É uma precaução nossa: não sabemos o que a montadora exige.",
   "You see a countdown: you can skip it, or tap Stop while it runs to clear nothing.": "Uma contagem regressiva aparece: você pode pulá-la, ou tocar em Parar enquanto ela corre para não apagar nada.",
   "Toyota-specific trouble code texts (in English), and where some power steering, air conditioning and brake pedal values are in a reply.": "Textos de códigos de falha específicos da Toyota (em inglês), e onde ficam, em uma resposta, alguns valores da direção assistida, do ar-condicionado e do pedal do freio.",
-  "Depending on the model, this code can mean:": "Dependendo do modelo, este código pode significar:"
+  "Depending on the model, this code can mean:": "Dependendo do modelo, este código pode significar:",
+  "Version": "Versão"
 }
