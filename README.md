@@ -121,9 +121,9 @@ can be in another language than the page, and has no VIN unless you add it.
 ## Clearing codes
 
 **Check codes** reads every module's trouble codes in a few seconds. The list has one line per module;
-tap it for its codes, and a code's explanation for more. For a code without an explanation there are links that search Google for the code with the make, model and year, which the app
+tap it for its codes, and a code's explanation for more. Each code is a link that searches Google for it with the make, model and year, which the app
 asks for once and you can change or skip. It also counts the modules that reported no codes and
-those that could not be read. An opened file shows the same list. **Clear** erases the
+those that could not be read. After a full scan each module also opens to its values, part numbers and raw answers. An opened file shows the same list. **Clear** erases the
 stored codes of one module, so you can see which faults come back. It is the only
 command the app has for changing something, and:
 
@@ -205,7 +205,7 @@ What you share, email or copy yourself, and links you open, are not covered by i
     `guide.js` (guides), `note.js` (the note), `cleared.js`.
   - `clear.js` and `record.js`: the questions before a clear and a recording.
   - `gate.js` (the first screen), `store.js` (what the phone keeps), `archive.js` and `sessions.js` (earlier sessions), `sharing.js` (Share, Download, Copy), `summary.js`.
-  - `language.js` and `make.js` (the two lists), `my-car.js` (make, model and year for the searches), `translate.js`, `credits.js`, `element.js` (puts elements on the page).
+  - `language.js` and `make.js` (the two lists), `my-car.js` (make, model and year for the searches), `inside.js` (what a full scan saved about a module), `translate.js`, `credits.js`, `element.js` (puts elements on the page).
 - [`test/`](test): the tests. [`tools/`](tools): `import-codes.js` makes `codes/`, with `judgement.js`; `check-obdb.js` checks `cars/obdb/`. [`eslint.config.js`](eslint.config.js): the rules of `npm run lint`.
 
 A test follows the links from this file: every document and every script has to be reachable from here.

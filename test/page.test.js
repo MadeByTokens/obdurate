@@ -277,15 +277,15 @@ test('page', options, async (t) => {
       folds()[0].querySelector('summary').click();
       q('language').value = 'fr';
       q('language').dispatchEvent(new Event('change'));
-      await untilStored(() => /Lus, aucun code/.test(q('codes').innerText));
+      await untilStored(() => /Modules sans code/.test(q('codes').innerText));
       const kept = folds().map((d) => d.open);
       q('language').value = 'en';
       q('language').dispatchEvent(new Event('change'));
-      await untilStored(() => /Read, no codes/.test(q('codes').innerText));
+      await untilStored(() => /with no codes/.test(q('codes').innerText));
       return { closed, kept, all: codesText(), summary: q('summary').textContent, sent: fake.car.sent.length };
     }, (r) => {
       assert.equal(r.closed.open, 0);
-      assert.match(r.closed.text, /Air conditioning\s+Codes: B1412[^]*could not be read: 2[^]*not asked for codes yet: 1[^]*no codes reported: 1/);
+      assert.match(r.closed.text, /Air conditioning\s+Codes: B1412[^]*could not be read: 2[^]*not asked for codes yet: 1[^]*Modules with no codes reported: 1/);
       assert.doesNotMatch(r.closed.text, /Stored:|ABS/);
       assert.deepEqual(r.kept, [true, false, false, false]);
       assert.match(r.all, /B1412 Stored[^]*could not be read: 2[^]*Engine \(standard codes\)[^]*no codes reported: 1[^]*ABS/);
@@ -293,20 +293,23 @@ test('page', options, async (t) => {
       assert.equal(r.sent, 0);
     }),
 
-    page('a code without an explanation can be searched for, with the make and the code only', async () => {
+    page('every code can be searched for, with the make and the code only', async () => {
       fake.car.codes = { 780: [0x92, 0x34] };
       localStorage.setItem('obdurate-modules', '["780"]');
       await press(q('check'));
       const known = { text: row('Airbag').innerText, links: [...row('Airbag').querySelectorAll('a')].map((a) => [a.href, a.target, a.rel]) };
+      await until(() => document.querySelector('.explain'));
+      const explained = [...row('Engine').querySelectorAll('.code > strong > a')];
       q('make').value = 'other';
       q('make').dispatchEvent(new Event('change'));
       await until(() => /does not know the make/.test(codesText()));
-      return { known, vin: saved().vin, other: [...q('codes').querySelectorAll('.search a')].map((a) => a.href) };
+      return { known, vin: saved().vin, explained: explained.map((a) => new URL(a.href).searchParams.get('q')), other: [...q('codes').querySelectorAll('.search a')].map((a) => a.href) };
     }, (r) => {
       assert.match(r.known.text, /B1234[^]*no explanation for this code[^]*Search Google: Toyota B1234[^]*Google receives the words in the link/);
       assert.doesNotMatch(r.known.text, /Open Link/);
       const google = 'https://www.google.com/search?q=';
-      assert.deepEqual(r.known.links, [`${google}Toyota%20%22B1234%22`, `${google}Toyota%20%22B1234%22%20site%3Astatic.nhtsa.gov`].map((url) => [url, '_blank', 'noopener noreferrer']));
+      assert.deepEqual(r.known.links, [`${google}Toyota%20%22B1234%22`, `${google}Toyota%20%22B1234%22`, `${google}Toyota%20%22B1234%22%20site%3Astatic.nhtsa.gov`].map((url) => [url, '_blank', 'noopener noreferrer']));
+      assert.deepEqual(r.explained, ['Toyota "P0171"']);
       assert.ok(r.vin && !JSON.stringify(r.known.links).includes(r.vin));
       assert.equal(r.other.find((url) => url.includes('B1234')), `${google}%22B1234%22`);
     }),
@@ -369,6 +372,35 @@ test('page', options, async (t) => {
       assert.equal(r.car, undefined);
     }, '?name'),
 
+    page('a module opens to what the full scan saved, also without codes and from a file', async () => {
+      const entry = (target, cmd, ...lines) => ({ t: 1767312000000, target, cmd, lines });
+      const file = { app: 'obdurate', version: 2, started: '2026-01-02T00:00:00.000Z', live: [], events: [], checks: [], vin: 'removed', maker: 'Toyota', modules: ['7B0', '7E0'],
+        entries: [entry('7DF', '010C', '7E8 04 41 0C 1A F8'), entry('7B0', '13', '7B8 02 53 00'), entry('7B0', '2100', '7B8 06 61 00 00 00 00 00'),
+          entry('7B0', '21BE', '7B8 06 61 BE 80 00 00 00'), entry('7B0', '1A81', '7B8 07 5A 81 41 42 43 44 45'), entry('7B0', '1A8C', '7B8 07 5A 8C 53 45 52 49 41'), entry('7B0', '21A7', '7B8 04 61 A7 12 34'), entry('7B0', '21A8', '7B8 03 7F 21 12'),
+          entry('7E0', '13', '7E8 02 53 00')] };
+      const data = new DataTransfer();
+      data.items.add(new File([JSON.stringify(file)], 'scan.json'));
+      q('openFile').files = data.files;
+      q('openFile').dispatchEvent(new Event('change'));
+      await untilStored(() => q('status').textContent === 'File opened.');
+      unfoldCodes();
+      const open = async (name) => {
+        const fold = [...q('codes').querySelectorAll('.inside')].find((d) => d.querySelector('summary').textContent === name);
+        fold.open = true;
+        await untilStored(() => fold.querySelector('div').textContent);
+        for (const d of fold.querySelectorAll('details')) d.open = true;
+        return { text: fold.innerText, alerts: [...fold.querySelectorAll('.alert')].map((r) => r.innerText) };
+      };
+      return { abs: await open('ABS / stability'), engine: await open('Engine'), sent: fake.car.sent.length };
+    }, (r) => {
+      assert.match(r.abs.text, /not live values[^]*Values[^]*Front right wheel sensor\s+CIRCUIT FAULT[^]*about itself[^]*ABCDE[^]*cannot translate: 3[^]*1A81: 41 42 43 44 45\n1A8C: 53 45 52 49 41\n21A7: 12 34/);
+      assert.doesNotMatch(r.abs.text, /SERIA/); // only as it came, under the warning
+      assert.doesNotMatch(r.abs.text, /21A8|2100|\n13:/);
+      assert.equal(r.abs.alerts.length, 1);
+      assert.match(r.engine.text, /Nothing else is saved about this module/);
+      assert.equal(r.sent, 0);
+    }),
+
     page('the question about the car can be skipped, and does not come back', async () => {
       q('terms').close();
       await until(() => !q('myCar').hidden);
@@ -400,7 +432,7 @@ test('page', options, async (t) => {
       assert.deepEqual(r.start.filter((e) => e.name.startsWith('/codes/')), []);
       // The guides may have begun to load: they follow as soon as the page is ready.
       // So do two parts of the app.
-      const later = ['/cars/guides/common.json', '/note.js', '/page/my-car.js'];
+      const later = ['/cars/guides/common.json', '/note.js', '/page/my-car.js', '/page/inside.js', '/page/cleared.js'];
       const start = r.start.filter((e) => !later.includes(e.name));
       assert.ok(later.slice(1).every((name) => fs.statSync(path.join(root, name)).size < 5000));
       assert.deepEqual(start.map((e) => e.name).filter((n) => n.startsWith('/cars/')).sort(), ['/cars/common.json', '/cars/index.json']);

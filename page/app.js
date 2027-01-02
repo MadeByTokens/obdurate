@@ -16,7 +16,6 @@ import { createNote } from './note.js';
 import { createSharing } from './sharing.js';
 import { createArchive } from './archive.js';
 import { createSessions } from './sessions.js';
-import { showCleared } from './cleared.js';
 import { agentTools, offerTools } from './agent.js';
 import { createReader, createOffline } from './offline.js';
 import { showCredits } from './credits.js';
@@ -141,6 +140,8 @@ async function start() {
       onGuide: (entry) => guide.open(entry),
       explain: codeTexts.explain,
       details: codeTexts.details,
+      inside: (box, target) => import('./inside.js').then(({ showInside }) => showInside(box, { entries: store.state.entries, profile: car.profile, target }))
+        .catch(() => { box.textContent = t('Could not load it. Check the internet connection.'); }),
     });
     show();
     if (myCar) myCar.show();
@@ -251,6 +252,7 @@ async function start() {
 
   let cleared = null; // the last report on the page
   $('wasCleared').addEventListener('click', () => car.run(async (s) => {
+    const { showCleared } = await import('./cleared.js');
     cleared = clearedReport(await s.engineValues(READS, 'since cleared'));
     showCleared($('cleared'), cleared);
     status(t('Ready.'));
@@ -350,7 +352,7 @@ async function start() {
     guide.refresh();
     fast.refresh();
     sessions.show();
-    if (cleared) showCleared($('cleared'), cleared);
+    if (cleared) import('./cleared.js').then(({ showCleared }) => showCleared($('cleared'), cleared));
     credits();
   }
 
@@ -364,7 +366,7 @@ async function start() {
   isStarted = true;
   loadGuides();
   // These would make the start slower. They come right after it, in case the signal is lost later.
-  import('../note.js').catch(() => {}); // tried again when it is needed
+  for (const file of ['../note.js', './inside.js', './cleared.js']) import(file).catch(() => {}); // tried again when it is needed
   import('./my-car.js').then(({ createMyCar }) => {
     myCar = createMyCar({ dialog: $('carName'), button: $('myCar') }, { store, makers: garage.makers, onChange: refreshCodes });
     myCar.show();

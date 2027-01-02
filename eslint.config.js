@@ -57,6 +57,6 @@ export default [
   { files: ['demo-car.js'], languageOptions: { ...module, globals: { ...core, ...names('Event EventTarget') } }, rules: { complexity: 'off', ...forbid(HTML, CLEAR, SEND) } },
   { files: ['eslint.config.js', 'test/**/*.js', 'tools/*.js'], languageOptions: { ...module, globals: { ...both, ...page, ...node, WebSocket: 'readonly' } }, rules },
   // The scenarios run in the page, with the shortcuts of test/page/helpers.js.
-  { files: ['test/page.test.js'], languageOptions: { globals: { ...names('innerHeight scrollTo scrollY q fake until untilStored finished asked saved row codesText press pressStored startRecording isReadOnly use vinOf translatePage HTMLAnchorElement NodeFilter DataTransfer DOMParser'), answer: 'writable' } } },
+  { files: ['test/page.test.js'], languageOptions: { globals: { ...names('innerHeight scrollTo scrollY q fake until untilStored finished asked saved row codesText unfoldCodes press pressStored startRecording isReadOnly use vinOf translatePage HTMLAnchorElement NodeFilter DataTransfer DOMParser'), answer: 'writable' } } },
   { files: ['test/page/before.js'], languageOptions: { sourceType: 'script' } },
 ];

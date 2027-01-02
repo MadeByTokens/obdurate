@@ -32,7 +32,8 @@ const saved = () => JSON.parse(localStorage.getItem('obdurate-scan'));
 // The modules are folded, and innerText leaves out what is folded: these open them first.
 const unfold = (part) => { for (const d of part.querySelectorAll('details.module')) d.open = true; return part; };
 const row = (name) => { const r = [...q('codes').rows].find((x) => x.innerText.startsWith(name)); return r && unfold(r); };
-const codesText = () => unfold(q('codes')).innerText;
+const unfoldCodes = () => unfold(q('codes'));
+const codesText = () => unfoldCodes().innerText;
 const press = async (element) => { element.click(); await finished(); };
 // The same for a tap that also puts a session in the database.
 const pressStored = async (element) => { element.click(); await untilStored(() => q('stop').disabled); await finished(); };
@@ -55,4 +56,4 @@ function scenario(run) {
   });
 }
 
-Object.assign(window, { fake, q, until, untilStored, finished, asked, saved, row, codesText, press, pressStored, startRecording, scenario, isReadOnly, use, vinOf, translatePage });
+Object.assign(window, { fake, q, until, untilStored, finished, asked, saved, row, codesText, unfoldCodes, press, pressStored, startRecording, scenario, isReadOnly, use, vinOf, translatePage });

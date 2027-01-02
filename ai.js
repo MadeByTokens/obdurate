@@ -41,14 +41,15 @@ const answersTo = (e) => (e.error ? [] : parseMessages(e.lines || [], e.target.i
 const isRemoved = (e) => (e.lines || []).includes('(removed)');
 
 // The named values in the answers of a full scan; service 02 = when the fault was stored.
-function scanned(entries, profile, isStored) {
+function scannedValues(entries, profile, isStored) {
   return entries.filter((e) => e.cmd.length > 2 && /^(01|21|22)/.test(isStored ? e.cmd.replace(/^02/, '01') : e.cmd) && e.cmd.startsWith('02') === isStored).flatMap((e) => {
     const m = answersTo(e)[0];
     if (!m) return [];
     const isStandard = /^0[12]/.test(e.cmd);
     return profile.decode(isStandard ? e.cmd.slice(2, 4) : `${e.target} ${e.cmd}`, m.data.slice(isStored ? 3 : e.cmd.length / 2));
-  }).map((row) => `- ${row.name}: ${row.text}`);
+  });
 }
+const scanned = (...from) => scannedValues(...from).map((row) => `- ${row.name}: ${row.text}`);
 
 // Every answer of the full scan as it came, with the text in it, such as part and software numbers.
 function rawAnswers(entries) {
@@ -177,4 +178,4 @@ function aiText({ state: session, vins, history, runs, profile, answerIn, explai
   return clean({ text }).text;
 }
 
-export { aiText, carFromVin };
+export { aiText, answersTo, carFromVin, scannedValues };

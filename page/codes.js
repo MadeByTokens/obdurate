@@ -42,15 +42,15 @@ function modulesOf(state) {
 
 const nameOf = (profile, target) => profile.moduleNames[target] || msg('Module {id}', { id: target });
 
-// The modules without codes: { clean, unread, waiting: [{ name, t }], bodySkipped }
+// The modules without codes: { clean, unread, waiting: [{ target, name, t }], bodySkipped }
 function otherModules(state, profile) {
   const modules = modulesOf(state);
-  const pick = (test) => Object.entries(modules).filter(([, m]) => !m.seen.size && test(m)).map(([target, m]) => ({ name: nameOf(profile, target), t: m.asked }));
+  const pick = (test) => Object.entries(modules).filter(([, m]) => !m.seen.size && test(m)).map(([target, m]) => ({ target, name: nameOf(profile, target), t: m.asked }));
   const last = state.checks.filter((c) => !c.clear).at(-1);
   return {
     clean: pick((m) => !m.unread),
     unread: pick((m) => m.unread),
-    waiting: (state.modules || []).filter((target) => !modules[target]).map((target) => ({ name: nameOf(profile, target) })),
+    waiting: (state.modules || []).filter((target) => !modules[target]).map((target) => ({ target, name: nameOf(profile, target) })),
     bodySkipped: !!(last && last.bodySkipped) && !state.modules,
   };
 }
@@ -93,18 +93,16 @@ function addLinkHint(parent) {
   if (navigator.maxTouchPoints > 1 && /iPhone|iPad|Macintosh/.test(navigator.userAgent)) add(parent, 'small', t('If a link does not open, hold it and choose Open Link.'));
 }
 
-// Searches that send the code and what the car is called, nothing else. A bulletin is often for
-// several years, so that search leaves out the year.
+// A search that sends the code and what the car is called, nothing else.
+const searchLink = (parent, text, car, code, more = '') => Object.assign(add(parent, 'a', text),
+  { href: `https://www.google.com/search?q=${encodeURIComponent(`${[...car, `"${code}"`].filter(Boolean).join(' ')}${more}`)}`, target: '_blank', rel: 'noopener noreferrer' });
+
+// Under each code. A bulletin is often for several years, so that search leaves out the year.
 function addSearch(block, code, { make, model, year }) {
-  const wordsFor = (...car) => [...car, code].filter(Boolean).join(' ');
-  const link = (text, words, more) => Object.assign(add(add(block, 'div', '', 'search'), 'a', text),
-    { href: `https://www.google.com/search?q=${encodeURIComponent(`${words.slice(0, -code.length)}"${code}"${more}`)}`, target: '_blank', rel: 'noopener noreferrer' });
-  const all = wordsFor(year, make, model);
-  const short = wordsFor(make, model);
-  link(t('Search Google: {words}', { words: all }), all, '');
-  link(t('Search US bulletins of car makers: {words}', { words: short }), short, ' site:static.nhtsa.gov');
-  add(block, 'small', `${make ? t('Google receives the words in the link.') : t('Google receives the code. The app does not know the make, so results can be about others.')} ${t('Websites can be wrong, and a code can mean something else in another model.')} `);
-  addLinkHint(block);
+  const link = (text, ...rest) => searchLink(add(block, 'div', '', 'search'), text, ...rest);
+  const words = (...car) => [...car, code].filter(Boolean).join(' ');
+  link(t('Search Google: {words}', { words: words(year, make, model) }), [year, make, model], code);
+  link(t('Search US bulletins of car makers: {words}', { words: words(make, model) }), [make, model], code, ' site:static.nhtsa.gov');
 }
 
 // The general explanation of a code, from OBDex. More, with the original sources, is loaded when it is opened.
@@ -148,31 +146,38 @@ function addModuleSummary(fold, { name, codes, lines, unread }) {
   if (unread) add(line, 'div', t('Its codes could not be read at the last check. These are from before.'), 'bad');
 }
 
-// The modules without codes to show, by group: how many, and their names when opened.
-function addOthers(table, addFold, { clean, unread, waiting, bodySkipped }) {
+// The modules without codes to show, by group: how many, and each of them when opened.
+function addOthers(table, addFold, addInside, { clean, unread, waiting, bodySkipped }) {
   const group = (id, title, about, modules) => {
     if (!modules.length) return;
     const fold = addFold(table.insertRow().insertCell(), id, 'module');
     add(fold, 'summary', title);
     add(fold, 'p', about);
-    const list = add(fold, 'ul', '');
-    for (const { name, t: at } of modules) add(list, 'li', at ? `${t(name)}, ${checkedAt(at)}` : t(name));
+    for (const { target, name, t: at } of modules) addInside(fold, target, t(name), at ? checkedAt(at) : '');
   };
-  group('unread', t('Codes could not be read: {n}', { n: unread.length }), t('These modules did not give a list of codes that the app can read. They may have codes.'), unread);
-  group('waiting', t('Found, but not asked for codes yet: {n}', { n: waiting.length }), t('The full scan has not reached these modules. They may have codes.'), waiting);
-  group('clean', t('Read, no codes reported: {n}', { n: clean.length }), t('This does not prove that they are free of faults.'), clean);
+  group('unread', t('Modules whose codes could not be read: {n}', { n: unread.length }), t('These modules did not give a list of codes that the app can read. They may have codes.'), unread);
+  group('waiting', t('Modules found, but not asked for codes yet: {n}', { n: waiting.length }), t('The full scan has not reached these modules. They may have codes.'), waiting);
+  group('clean', t('Modules with no codes reported: {n}', { n: clean.length }), t('This does not prove that they are free of faults.'), clean);
   if (bodySkipped) add(table.insertRow().insertCell(), 'small', t('Body modules were not searched for. Only a full scan does that.'));
 }
 
 // explain(code) gives the general explanation or null; details(code) resolves to more.
+// inside(box, target) shows what else is known about a module, when the user opens that.
 // What the user opened stays open when the table is drawn again.
-function showCodes(table, history, others, { car, disabled, onClear, onGuide, explain = () => null, details }) {
+function showCodes(table, history, others, { car, disabled, onClear, onGuide, inside, explain = () => null, details }) {
   const opened = new Set([...table.querySelectorAll('details[open][data-fold]')].map((d) => d.dataset.fold));
   const addFold = (parent, id, className) => {
     const fold = add(parent, 'details', '', className);
     fold.dataset.fold = id;
     fold.open = opened.has(id);
     return fold;
+  };
+  const addInside = (parent, target, title, note) => {
+    const fold = addFold(parent, `${target} inside`, 'inside');
+    add(fold, 'summary', title);
+    if (note) add(fold, 'small', note);
+    const box = add(fold, 'div');
+    fold.addEventListener('toggle', () => { if (fold.open && !box.textContent) inside(box, target); });
   };
   table.textContent = '';
   const button = (...what) => { addButton(...what).disabled = disabled; };
@@ -183,17 +188,21 @@ function showCodes(table, history, others, { car, disabled, onClear, onGuide, ex
     add(cell, 'small', checkedAt(at));
     for (const { code, meaning, state, bad } of lines) {
       const block = add(cell, 'div', '', 'code');
-      add(block, 'strong', code);
+      searchLink(add(block, 'strong'), code, [car.year, car.make, car.model], code);
       add(block, 'span', ` ${state.map((s) => t(s)).join('. ')}`, bad ? 'bad' : '');
       const general = explain(code);
       const says = add(block, 'div', meaning ? t(meaning) : general ? general.title : t('The app has no explanation for this code. Most such codes are specific to the make.'));
-      if (!meaning) { if (general) says.lang = 'en'; else addSearch(block, code, car); }
+      if (!meaning && general) says.lang = 'en';
       if (general) addExplanation(addFold(block, `${target} ${code}`, 'explain'), code, general, details);
+      addSearch(block, code, car);
     }
+    add(cell, 'p', `${car.make ? t('Google receives the words in the link.') : t('Google receives the code. The app does not know the make, so results can be about others.')} ${t('Websites can be wrong, and a code can mean something else in another model.')} `, 'note');
+    addLinkHint(cell.lastChild);
+    addInside(cell, target, t('Values and other data of this module'));
     for (const guide of guides) button(cell, t('What could be checked? {guide}', { guide: guide.label }), () => onGuide(guide));
     if (canClear) button(cell, t('Clear'), () => onClear(target, codes), 'clear');
   }
-  addOthers(table, addFold, others);
+  addOthers(table, addFold, addInside, others);
 }
 
 export { codeHistory, otherModules, showCodes };
