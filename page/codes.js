@@ -85,7 +85,7 @@ function codeHistory(state, profile) {
     ids: m.ids, // if it has two addresses
     codes: m.codes,
     unread: m.unread,
-    lines: [...m.seen].map((code) => ({ code, meaning: meaningOf(code, profile.guides), ...word(m, code) })),
+    lines: [...m.seen].map((code) => ({ code, meaning: meaningOf(code, profile), ...word(m, code) })),
     guides: guidesFor([...m.seen], profile.guides),
     canClear: !!m.clearable.length && !profile.secondAddress[target],
   }));

@@ -38,7 +38,7 @@ function guideTexts(guides) {
   return tidy([...guides.flatMap((g) => [g.title, g.symptom, g.unchecked]), ...words, ...steps]);
 }
 
-const carTexts = (car) => tidy([...Object.values(car.modules).map((m) => m.name), ...car.values.flatMap((v) => [v.name, v.on, v.off])]);
+const carTexts = (car) => tidy([...Object.values(car.modules).map((m) => m.name), ...car.values.flatMap((v) => [v.name, v.on, v.off]), ...Object.values(car.codes || {})]);
 
 // A car file together with the one it names in `more`.
 function carFile(name) {

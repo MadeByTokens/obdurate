@@ -39,5 +39,23 @@
     {"id": "ac.evaporator.target", "name": "Air conditioning evaporator temperature, target", "module": "7C4", "read": "214C", "size": 2, "byte": 0, "length": 2, "scale": 0.01, "offset": -327.68, "unit": "°C"},
     {"id": "ac.pressure", "name": "Air conditioning refrigerant pressure", "module": "7C4", "read": "2153", "size": 1, "byte": 0, "length": 1, "scale": 14.71, "offset": -456.68, "unit": "kPa"}
   ],
+  "codes": {
+    "B1610": "The crash sensor at the front right has a fault.",
+    "B1615": "The crash sensor at the front left has a fault.",
+    "B1650": "The system that detects who is in the front passenger seat has a fault. The airbag module uses it to decide whether that seat's airbag may open.",
+    "B1651": "The switch that turns the passenger airbag off by hand has a fault.",
+    "B1653": "The sensor that tells how far forward the driver's seat is has a fault.",
+    "B1654": "The sensor that tells how far forward the front passenger's seat is has a fault.",
+    "B1655": "The switch in one of the front seat belt buckles has a fault.",
+    "B1656": "The switch in one of the front seat belt buckles has a fault.",
+    "B1800": "Driver airbag: short inside the circuit that fires it.",
+    "B1801": "Driver airbag: break in the circuit that fires it.",
+    "B1802": "Driver airbag: the circuit that fires it touches ground.",
+    "B1803": "Driver airbag: the circuit that fires it touches the battery supply.",
+    "B1805": "Front passenger airbag: short inside the circuit that fires it.",
+    "B1806": "Front passenger airbag: break in the circuit that fires it.",
+    "B1807": "Front passenger airbag: the circuit that fires it touches ground.",
+    "B1808": "Front passenger airbag: the circuit that fires it touches the battery supply."
+  },
   "guides": "guides/toyota"
 }

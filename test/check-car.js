@@ -64,6 +64,11 @@ function checkCar(car, common = null) {
     if (m.sameAs && !modules[m.sameAs]) problems.push(`module ${id}: ${m.sameAs} does not exist`);
     if ('clearWait' in m && !(m.clearWait > 0 && m.clearWait <= 600)) problems.push(`module ${id}: clearWait is in seconds, up to 600`);
   }
+  const inGuides = car.guides.flatMap((g) => Object.keys(g.codes || {}));
+  for (const [code, meaning] of Object.entries(car.codes || {})) {
+    if (!/^[PCBU][0-3][0-9A-F]{3}$/.test(code) || !meaning) problems.push(`codes: "${code}" needs to be a trouble code with a meaning`);
+    if (inGuides.includes(code)) problems.push(`codes: ${code} already has its meaning in a guide`);
+  }
   const ids = values.map((v) => v.id);
   // The same value on other model years may have the same name.
   const names = values.map((v) => (v.some ? `${v.name} ${v.module} ${v.read}` : v.name));

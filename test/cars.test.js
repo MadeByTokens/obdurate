@@ -5,7 +5,7 @@ import path from 'node:path';
 import { checkCar } from './check-car.js';
 import { carFile, json } from './texts.js';
 import { createGarage, loadGarage } from '../cars.js';
-import { guidesFor, startGuide, symptomsOf } from '../guides.js';
+import { guidesFor, meaningOf, startGuide, symptomsOf } from '../guides.js';
 
 const dir = path.join(import.meta.dirname, '../cars');
 const load = (name) => JSON.parse(fs.readFileSync(path.join(dir, `${name}.json`), 'utf8'));
@@ -45,6 +45,8 @@ test('mistakes in a car file are found', () => {
     [(c) => { c.guides[0].codes.C1401 = {}; }, /word that C1401 does not give/],
     [(c) => { c.guides[0].codes.C1401.wheel = 'XX'; }, /wheel.fault.XX" does not exist/],
     [(c) => { c.guides[0].codes.X999 = {}; }, /not a trouble code/],
+    [(c) => { c.codes.X999 = 'Odd'; }, /"X999" needs to be/],
+    [(c) => { c.codes.C1401 = 'Twice'; }, /already has its meaning/],
     [(c) => { c.guides[0].codes = {}; }, /either codes or a symptom/],
     [(c) => { c.guides[0].symptom = 'It is odd'; }, /either codes or a symptom/],
   ];
@@ -120,6 +122,13 @@ test('values of some model years: the reply length decides, and "not known" is n
   assert.deepEqual(values('7E0 2137', Array(20).fill(1)), []);
   assert.deepEqual(values('747 221819', [0xb7, 0xea, 0xb7, 0xdb, 0xb7, 0xdb]), ['3.592 V', '3.591 V', '3.591 V']);
   assert.deepEqual(values('701 221627', [0x5a, 0]), ['50 °C']);
+});
+
+test('codes without a guide get their meaning from the make, and only from that make', () => {
+  assert.equal(meaningOf('B1801', toyota), 'Driver airbag: break in the circuit that fires it.');
+  assert.match(String(meaningOf('C1402', toyota)), /^Front left wheel speed sensor/);
+  assert.equal(meaningOf('B1234', toyota), null);
+  assert.equal(meaningOf('B1801', garage.get('Honda')), null);
 });
 
 test('guides: found by code, for the right wheel, and codes of one wheel share a guide', () => {

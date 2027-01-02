@@ -25,6 +25,7 @@ differently needs a change in `scan.js` and `clear.js` first.
 |---|---|
 | `modules` | By address: `name`; `clearWait` = seconds with the ignition on that the maker requires before clearing (without it, the app waits 60 as its own precaution); `sameAs` = this is a second address of that module |
 | `values` | What can be read and how to decode it |
+| `codes` | What codes without a guide mean, in your own words: `"B1800": "…"`. A code is either here or in a guide |
 | `guides` | The file with the guides for its codes, such as `guides/toyota` (a file in `guides/`), or `[]` |
 | `about` | Where the data comes from; not shown |
 | `more` | A second file with more `modules` and `values`, for data under another license |
@@ -112,3 +113,28 @@ Only an expert who has examined the car can say that, and the app adds this to e
 **Good guides** put free and cheap checks before parts, warn about real dangers without
 forbidding anything, admit doubt, and ask the workshop for evidence without
 accusing anyone.
+
+## Open task: Toyota replies with bytes left out
+
+Some Toyota modules leave out of a `21xx` reply the bytes that the car does not have, and do not say
+which. The reply is then shorter than the full layout, and the app must not guess: it shows such
+replies only as raw answers.
+
+The modules can probably say which bytes are there. **This has never been tried with this app on a real car.**
+
+- **Request:** `A801` and the item, such as `A80104` for `2104`. **Expected reply:** `E801` and one
+  byte per place in the full layout (the reply may repeat the item first: check this). Zero means the byte is left
+  out of the `21xx` reply; anything else means it is there.
+- **Source:** [ghidra_rh850](https://github.com/kaikozlov/ghidra_rh850), `tools/techstream/gts/legacy_pid.py`.
+
+Steps:
+
+1. Allow only `A801` and one item in `READ_SERVICES` (`obd-ble.js`). It reads; nothing else of `A8` may pass.
+2. In a full scan, ask it for each `21xx` item that answered, in the airbag module (`780`) first. Stop
+   asking a module that refuses. Save the replies like any other.
+3. Run a full scan on a real car, ignition on and engine off. Then compare: the number of bytes that
+   are not zero must equal the length of the `21xx` reply. If it does not, do not use it.
+4. Only then add values. `2104` of the airbag module has five places: driver seat position, kind of
+   passenger, passenger detected, and two for the seat belt buckles. To tell them apart, scan once with the passenger seat
+   empty and once with the passenger belt fastened.
+5. After that the engine (`7E0`), for what the standard values lack, such as knock correction and valve timing.

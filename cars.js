@@ -61,6 +61,7 @@ function buildProfile(common, car = null, read = null) {
     item: (id) => group(values.filter((v) => v.id === id))[0],
     decode: (key, bytes) => items.filter((i) => i.key === key).flatMap((i) => i.values)
       .map((v) => decode(v, bytes)).filter(Boolean),
+    codes: (car && car.codes) || {},
     guides: guides.filter(Array.isArray).flat(),
     // True if this brought new guides.
     async loadGuides() {

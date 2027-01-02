@@ -403,5 +403,5 @@
   "The wait was skipped. If the ignition was turned on a moment ago, modules may still be starting.": "A espera foi pulada. Se a ignição acabou de ser ligada, alguns módulos ainda podem estar iniciando.",
   "This waits {s} seconds first, to give the car's modules time to start. It is our own precaution: we do not know what the car maker requires.": "Antes haverá uma espera de {s} segundos, para dar aos módulos tempo para iniciar. É uma precaução nossa: não sabemos o que a montadora exige.",
   "You see a countdown: you can skip it, or tap Stop while it runs to clear nothing.": "Uma contagem regressiva aparece: você pode pulá-la, ou tocar em Parar enquanto ela corre para não apagar nada.",
-  "Where some Toyota power steering, air conditioning and brake pedal values are in a reply, and their scale. The names are ours.": "Onde ficam, em uma resposta, alguns valores da Toyota da direção assistida, do ar-condicionado e do pedal do freio, e a escala deles. Os nomes são nossos."
+  "What some Toyota airbag codes mean, and where some power steering, air conditioning and brake pedal values are in a reply. The words are ours.": "O que significam alguns códigos de airbag da Toyota, e onde ficam, em uma resposta, alguns valores da direção assistida, do ar-condicionado e do pedal do freio. As palavras são nossas."
 }

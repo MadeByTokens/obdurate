@@ -24,10 +24,10 @@ function guidesFor(codes, guides) {
 const symptomsOf = (guides) => guides.filter((g) => g.symptom)
   .map((guide) => ({ guide, words: {}, title: guide.title, label: msg(guide.title), codes: [] }));
 
-// What a code means in plain words, or null if no guide knows it.
-function meaningOf(code, guides) {
+// What a code means in plain words: from a guide, or the make's own list. Null if neither knows it.
+function meaningOf(code, { guides, codes }) {
   const guide = guides.find((g) => g.codes[code]);
-  return guide ? msg(guide.codes[code].meaning, guide.codes[code]) : null;
+  return guide ? msg(guide.codes[code].meaning, guide.codes[code]) : codes[code] || null;
 }
 
 const changed = (n) => (n === 1 ? msg('changed 1 time') : msg('changed {n} times', { n }));

@@ -71,5 +71,20 @@
   "Outside temperature, at the air conditioning": "Température extérieure, à la climatisation",
   "Air conditioning evaporator temperature": "Température de l'évaporateur de la climatisation",
   "Air conditioning evaporator temperature, target": "Température de l'évaporateur de la climatisation, cible",
-  "Air conditioning refrigerant pressure": "Pression du réfrigérant de la climatisation"
+  "Air conditioning refrigerant pressure": "Pression du réfrigérant de la climatisation",
+  "The crash sensor at the front right has a fault.": "Le capteur de choc avant droit a une panne.",
+  "The crash sensor at the front left has a fault.": "Le capteur de choc avant gauche a une panne.",
+  "The system that detects who is in the front passenger seat has a fault. The airbag module uses it to decide whether that seat's airbag may open.": "Le système qui détecte qui occupe le siège passager avant a une panne. Le module des coussins gonflables s'en sert pour décider si le coussin de ce siège peut se déployer.",
+  "The switch that turns the passenger airbag off by hand has a fault.": "Le contacteur qui désactive à la main le coussin gonflable du passager a une panne.",
+  "The sensor that tells how far forward the driver's seat is has a fault.": "Le capteur qui indique l'avancement du siège du conducteur a une panne.",
+  "The sensor that tells how far forward the front passenger's seat is has a fault.": "Le capteur qui indique l'avancement du siège du passager avant a une panne.",
+  "The switch in one of the front seat belt buckles has a fault.": "Le contacteur d'une des boucles de ceinture avant a une panne.",
+  "Driver airbag: short inside the circuit that fires it.": "Coussin gonflable du conducteur : court-circuit dans le circuit de déclenchement.",
+  "Driver airbag: break in the circuit that fires it.": "Coussin gonflable du conducteur : coupure dans le circuit de déclenchement.",
+  "Driver airbag: the circuit that fires it touches ground.": "Coussin gonflable du conducteur : le circuit de déclenchement touche la masse.",
+  "Driver airbag: the circuit that fires it touches the battery supply.": "Coussin gonflable du conducteur : le circuit de déclenchement touche le plus de la batterie.",
+  "Front passenger airbag: short inside the circuit that fires it.": "Coussin gonflable du passager avant : court-circuit dans le circuit de déclenchement.",
+  "Front passenger airbag: break in the circuit that fires it.": "Coussin gonflable du passager avant : coupure dans le circuit de déclenchement.",
+  "Front passenger airbag: the circuit that fires it touches ground.": "Coussin gonflable du passager avant : le circuit de déclenchement touche la masse.",
+  "Front passenger airbag: the circuit that fires it touches the battery supply.": "Coussin gonflable du passager avant : le circuit de déclenchement touche le plus de la batterie."
 }

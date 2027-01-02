@@ -71,5 +71,20 @@
   "Outside temperature, at the air conditioning": "Temperatura externa, no ar-condicionado",
   "Air conditioning evaporator temperature": "Temperatura do evaporador do ar-condicionado",
   "Air conditioning evaporator temperature, target": "Temperatura do evaporador do ar-condicionado, alvo",
-  "Air conditioning refrigerant pressure": "Pressão do gás do ar-condicionado"
+  "Air conditioning refrigerant pressure": "Pressão do gás do ar-condicionado",
+  "The crash sensor at the front right has a fault.": "O sensor de colisão dianteiro direito tem uma falha.",
+  "The crash sensor at the front left has a fault.": "O sensor de colisão dianteiro esquerdo tem uma falha.",
+  "The system that detects who is in the front passenger seat has a fault. The airbag module uses it to decide whether that seat's airbag may open.": "O sistema que detecta quem está no banco do passageiro dianteiro tem uma falha. O módulo do airbag o usa para decidir se o airbag desse banco pode abrir.",
+  "The switch that turns the passenger airbag off by hand has a fault.": "O interruptor que desliga manualmente o airbag do passageiro tem uma falha.",
+  "The sensor that tells how far forward the driver's seat is has a fault.": "O sensor que informa o quanto o banco do motorista está para a frente tem uma falha.",
+  "The sensor that tells how far forward the front passenger's seat is has a fault.": "O sensor que informa o quanto o banco do passageiro dianteiro está para a frente tem uma falha.",
+  "The switch in one of the front seat belt buckles has a fault.": "O interruptor de uma das fivelas dos cintos dianteiros tem uma falha.",
+  "Driver airbag: short inside the circuit that fires it.": "Airbag do motorista: curto dentro do circuito que o dispara.",
+  "Driver airbag: break in the circuit that fires it.": "Airbag do motorista: interrupção no circuito que o dispara.",
+  "Driver airbag: the circuit that fires it touches ground.": "Airbag do motorista: o circuito que o dispara encosta no terra.",
+  "Driver airbag: the circuit that fires it touches the battery supply.": "Airbag do motorista: o circuito que o dispara encosta no positivo da bateria.",
+  "Front passenger airbag: short inside the circuit that fires it.": "Airbag do passageiro dianteiro: curto dentro do circuito que o dispara.",
+  "Front passenger airbag: break in the circuit that fires it.": "Airbag do passageiro dianteiro: interrupção no circuito que o dispara.",
+  "Front passenger airbag: the circuit that fires it touches ground.": "Airbag do passageiro dianteiro: o circuito que o dispara encosta no terra.",
+  "Front passenger airbag: the circuit that fires it touches the battery supply.": "Airbag do passageiro dianteiro: o circuito que o dispara encosta no positivo da bateria."
 }
