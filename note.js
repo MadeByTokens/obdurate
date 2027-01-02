@@ -11,7 +11,7 @@ function workshopNote({ demo = false, history, runs, maker, t, language, explain
     `${t(name)} (${t('checked {time}', { time: new Date(at).toLocaleString(language) })})`,
     ...lines.map((line) => {
       const { code, state, replacesGeneral } = line;
-      const list = meaningsOf(line).map((m) => t(m));
+      const list = meaningsOf(line).map((m) => (line.inEnglish ? String(m) : t(m)));
       const general = replacesGeneral ? null : explain(code);
       const what = list.length > 1 ? `${t('Depending on the model, this code can mean:')} ${list.join(' / ')}`
         : list.length === 1 ? list[0] : general && general.title;

@@ -23,7 +23,7 @@ Plain JSON files, addresses relative to this file. Replace P0420 with the code y
 ## Guides and car data
 
 - [cars/guides/common.json](cars/guides/common.json): decision trees, for the codes in each guide's `codes`, or for what the driver notices (`symptom`). Begin at `start` and follow `yes`, `no` or `unknown` through `steps` until a `result`.
-- [cars/index.json](cars/index.json): the makes with a file of their own and how their VINs start. `cars/<make>.json`: modules, values and make-specific codes (`codes`, `moduleCodes`); `guides` names a file with more guides. `more` names a second file, such as [cars/obdb/toyota.json](cars/obdb/toyota.json), under CC BY-SA 4.0.
+- [cars/index.json](cars/index.json): the makes with a file of their own and how their VINs start. `cars/<make>.json`: modules, values and make-specific codes (`codes`, `moduleCodes`); `guides` names a file with more guides. `more` names a second file, such as [cars/obdb/toyota.json](cars/obdb/toyota.json), under CC BY-SA 4.0. `moreCodes` names English-only make-specific trouble code texts, such as [cars/codes/toyota.json](cars/codes/toyota.json).
 - [cars/README.md](cars/README.md): the format of these files.
 
 ## Use the app

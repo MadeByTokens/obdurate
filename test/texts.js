@@ -2,7 +2,7 @@
 // car file. `node test/texts.js fr` lists what a language still lacks.
 import fs from 'node:fs';
 import path from 'node:path';
-import { withMore } from '../cars.js';
+import { withMore, withMoreCodes } from '../cars.js';
 import { guideTexts as guideFile } from '../lang.js';
 
 const root = path.join(import.meta.dirname, '..');
@@ -50,7 +50,8 @@ const carTexts = (car) => tidy([
 function carFile(name) {
   const car = { ...json('cars/index.json')[name], ...json(`cars/${name}.json`) };
   if (typeof car.guides === 'string') car.guides = json(`cars/${car.guides}.json`);
-  return car.more ? withMore(car, json(`cars/${car.more}.json`)) : car;
+  const withData = car.more ? withMore(car, json(`cars/${car.more}.json`)) : car;
+  return car.moreCodes ? withMoreCodes(withData, json(`cars/${car.moreCodes}.json`)) : withData;
 }
 
 // [{ file, texts }]: which texts belong in which file of a language

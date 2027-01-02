@@ -59,20 +59,42 @@ function checkGuide(guide, valueIds) {
 const isValidMeaning = (value) => (typeof value === 'string' ? value.trim().length > 0
   : Array.isArray(value) && value.length >= 2 && value.every((m) => typeof m === 'string' && m.trim().length > 0) && new Set(value).size === value.length);
 
-function checkModuleCodes(moduleCodes, modules, codes, inGuides) {
+function checkModuleCodes(moduleCodes, modules, codes, inGuides, label = 'moduleCodes') {
   const problems = [];
   const validModules = new Set(Object.entries(modules).filter(([, m]) => !m.sameAs)
     .flatMap(([id, m]) => [id, m.name, m.name && (m.name.replace(/\s*[,(].*$/, '') || m.name)]).filter(Boolean));
   for (const [mod, entries] of Object.entries(moduleCodes || {})) {
-    if (!validModules.has(mod)) problems.push(`moduleCodes: module "${mod}" is not listed`);
+    if (!validModules.has(mod)) problems.push(`${label}: module "${mod}" is not listed`);
     if (!entries || typeof entries !== 'object' || Array.isArray(entries)) {
-      problems.push(`moduleCodes: "${mod}" needs a map of trouble codes`);
+      problems.push(`${label}: "${mod}" needs a map of trouble codes`);
       continue;
     }
     for (const [code, meaning] of Object.entries(entries)) {
-      if (!/^[PCBU][0-3][0-9A-F]{3}$/.test(code) || !isValidMeaning(meaning)) problems.push(`moduleCodes: "${code}" in "${mod}" needs to be a trouble code with a meaning`);
-      if (inGuides.includes(code)) problems.push(`moduleCodes: ${code} already has its meaning in a guide`);
-      if (codes && Object.prototype.hasOwnProperty.call(codes, code)) problems.push(`moduleCodes: ${code} is already in codes`);
+      if (!/^[PCBU][0-3][0-9A-F]{3}$/.test(code) || !isValidMeaning(meaning)) problems.push(`${label}: "${code}" in "${mod}" needs to be a trouble code with a meaning`);
+      if (inGuides.includes(code)) problems.push(`${label}: ${code} already has its meaning in a guide`);
+      if (codes && Object.prototype.hasOwnProperty.call(codes, code)) problems.push(`${label}: ${code} is already in codes`);
+    }
+  }
+  return problems;
+}
+
+function checkExtraCodes(extraCodes, modules, codes, moduleCodes, inGuides) {
+  if (!extraCodes) return [];
+  const problems = [];
+  const inMainModuleCodes = new Set(Object.values(moduleCodes || {}).flatMap((map) => Object.keys(map || {})));
+  for (const [code, meaning] of Object.entries(extraCodes.codes || {})) {
+    if (!/^[PCBU][0-3][0-9A-F]{3}$/.test(code) || !isValidMeaning(meaning)) problems.push(`extraCodes: "${code}" needs to be a trouble code with a meaning`);
+    if (inGuides.includes(code)) problems.push(`extraCodes: ${code} already has its meaning in a guide`);
+    if (codes && Object.prototype.hasOwnProperty.call(codes, code)) problems.push(`extraCodes: ${code} is already in codes`);
+    if (inMainModuleCodes.has(code)) problems.push(`extraCodes: ${code} is already in moduleCodes`);
+  }
+  problems.push(...checkModuleCodes(extraCodes.moduleCodes, modules, { ...codes, ...extraCodes.codes }, inGuides, 'extraCodes.moduleCodes'));
+  for (const [mod, entries] of Object.entries(extraCodes.moduleCodes || {})) {
+    if (!entries || typeof entries !== 'object' || Array.isArray(entries)) continue;
+    const main = moduleCodes && Object.prototype.hasOwnProperty.call(moduleCodes, mod) ? moduleCodes[mod] : null;
+    if (!main) continue;
+    for (const code of Object.keys(entries)) {
+      if (Object.prototype.hasOwnProperty.call(main, code)) problems.push(`extraCodes.moduleCodes: ${code} in "${mod}" is already in moduleCodes`);
     }
   }
   return problems;
@@ -97,6 +119,7 @@ function checkCar(car, common = null) {
     if (inGuides.includes(code)) problems.push(`codes: ${code} already has its meaning in a guide`);
   }
   problems.push(...checkModuleCodes(car.moduleCodes, modules, car.codes, inGuides));
+  problems.push(...checkExtraCodes(car.extraCodes, modules, car.codes, car.moduleCodes, inGuides));
   const ids = values.map((v) => v.id);
   // The same value on other model years may have the same name.
   const names = values.map((v) => (v.some ? `${v.name} ${v.module} ${v.read}` : v.name));

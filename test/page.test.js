@@ -1017,6 +1017,28 @@ test('page', options, async (t) => {
       assert.deepEqual(r.loadedCodes, []);
       assert.equal(r.explains, 0);
     }),
+
+    page('Toyota moreCodes overrides OBDex and marks English-only multi-meaning lists in French', async () => {
+      fake.car.engine = { '03': [], '07': [], '0A': [] };
+      fake.car.codes = { '7B0': [0x42, 0x05], '7A1': [0x55, 0x44] };
+      localStorage.setItem('obdurate-modules', '["7B0","7A1"]');
+      await press(q('check'));
+      const absText = row('ABS / stability').innerText;
+      const loadedCodes = performance.getEntriesByType('resource').map((e) => new URL(e.name).pathname).filter((n) => n.startsWith('/codes/'));
+      q('language').value = 'fr';
+      q('language').dispatchEvent(new Event('change'));
+      await until(() => /Selon le modèle/.test(codesText()));
+      const epsRow = row('Direction assistée');
+      const epsList = epsRow.querySelector('ul.meanings');
+      return { absText, loadedCodes, epsText: epsRow.innerText, epsLang: epsList && epsList.lang, explains: document.querySelectorAll('.explain').length };
+    }, (r) => {
+      assert.match(r.absText, /C0205[^]*Front Speed Sensor LH Circuit/);
+      assert.doesNotMatch(r.absText, /Stop Lamp Switch/);
+      assert.deepEqual(r.loadedCodes, []);
+      assert.equal(r.explains, 0);
+      assert.match(r.epsText, /Selon le modèle, ce code peut signifier :[^]*High Engine\/Pseudo Engine Revolution Signal[^]*High Pseudo Engine Revolution Signal/);
+      assert.equal(r.epsLang, 'en');
+    }),
     page('the text for an AI has the readings and the language, and the VIN only if the user wants it', async () => {
       const copied = [];
       Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (text) => copied.push(text) } });

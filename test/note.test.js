@@ -10,7 +10,7 @@ const profile = buildProfile(carFile('common'), carFile('toyota'));
 const english = translator({});
 
 const history = codeHistory({ started: 0, entries: [], checks: [
-  { t: 1, clear: '7B0', accepted: true, codes: { '7B0': ['C1405'], '7C4': ['B1412'] }, active: { '7B0': null, '7C4': null } },
+  { t: 1, clear: '7B0', accepted: true, codes: { '7B0': ['C1405'], '7C4': ['B1412', 'B1234'] }, active: { '7B0': null, '7C4': null } },
   { t: 2, codes: { '7B0': ['C1405'], '7C4': [] }, active: { '7B0': ['C1405'], '7C4': null } },
 ] }, profile);
 function walk() {
@@ -25,10 +25,11 @@ const kept = (run) => JSON.parse(JSON.stringify(run.record));
 const note = (more) => workshopNote({ history, runs: [], maker: 'Toyota', t: english, language: 'en', ...more }).text;
 
 test('the note has the codes with their state, what was checked, and what to ask for', () => {
-  const text = note({ runs: [replay(kept(walk()), profile.guides)], explain: (code) => (code === 'B1412' ? { title: 'Outside sensor' } : null) });
+  const text = note({ runs: [replay(kept(walk()), profile.guides)], explain: (code) => (code === 'B1234' ? { title: 'Fallback sensor' } : null) });
   assert.match(text, /^Hello,\n\nCar: Toyota\n/);
   assert.match(text, /- C1405: Front right wheel speed sensor\..*\[CAME BACK after it was cleared.*PRESENT NOW\]/);
-  assert.match(text, /- B1412: Outside sensor \[Gone at the last check\]/);
+  assert.match(text, /- B1412: Ambient Temperature Sensor Circuit \[Gone at the last check\]/);
+  assert.match(text, /- B1234: Fallback sensor \[Gone at the last check\]/);
   assert.match(text, /Checked so far:[^]*CIRCUIT FAULT[^]*answered by the owner[^]*changed 3 times[^]*Question: /);
   assert.match(text, /Find the cause first[^]*written estimate/);
   assert.doesNotMatch(text, /undefined|null|\{/);
@@ -74,4 +75,14 @@ test('the note lists multiple meanings and skips OBDex for make-overridden codes
   const frTexts = await load(async (name) => json(`${name}.json`), 'fr', ['guides/common', 'guides/toyota']);
   const frText = workshopNote({ history: customHistory, runs: [], maker: 'Toyota', t: translator(frTexts), language: 'fr', explain }).text;
   assert.match(frText, /- C1541: Selon le modèle, ce code peut signifier : Meaning A \/ Meaning B \[Stored\]/);
+
+  const seenKeys = [];
+  const trackingT = (key) => { seenKeys.push(String(key)); return key === 'Depending on the model, this code can mean:' ? 'Selon :' : String(key); };
+  const enOnlyHistory = [{
+    target: '7A1', name: 'Power steering', t: 1, codes: ['C1544'],
+    lines: [{ code: 'C1544', meaning: ['Eng A', 'Eng B'], meanings: ['Eng A', 'Eng B'], replacesGeneral: true, inEnglish: true, state: ['Stored'] }],
+  }];
+  const tracked = workshopNote({ history: enOnlyHistory, runs: [], maker: 'Toyota', t: trackingT, language: 'fr' }).text;
+  assert.match(tracked, /- C1544: Selon : Eng A \/ Eng B \[Stored\]/);
+  assert.ok(!seenKeys.includes('Eng A') && !seenKeys.includes('Eng B'));
 });

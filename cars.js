@@ -62,6 +62,8 @@ function group(values) {
 
 // A car file can name a second one with `more`, for data under another license.
 const withMore = (car, more) => ({ ...car, modules: { ...more.modules, ...car.modules }, values: [...car.values, ...more.values] });
+// A car file can also name `moreCodes`, for bulk English-only trouble code texts.
+const withMoreCodes = (car, extra) => ({ ...car, extraCodes: { codes: extra.codes || {}, moduleCodes: extra.moduleCodes || {} } });
 
 // car is null for a make that has no file yet: then only the common data is known.
 // `guides` is a list, or the name of a file with one, which loadGuides reads.
@@ -87,6 +89,7 @@ function buildProfile(common, car = null, read = null) {
       .map((v) => decode(v, bytes)).filter(Boolean),
     codes: (car && car.codes) || {},
     moduleCodes: (car && car.moduleCodes) || {},
+    extraCodes: (car && car.extraCodes) || { codes: {}, moduleCodes: {} },
     guides: guides.filter(Array.isArray).flat(),
     // True if this brought new guides.
     async loadGuides() {
@@ -123,7 +126,12 @@ function createGarage(common, index, cars = {}, read = null) {
       const name = maker ? named(maker) : ofVin(vin);
       if (!name || profiles[name]) return;
       const car = await read(name);
-      add(name, car.more ? withMore(car, await read(car.more)) : car);
+      const [more, moreCodes] = await Promise.all([
+        car.more ? read(car.more) : null,
+        car.moreCodes ? read(car.moreCodes) : null,
+      ]);
+      const withData = more ? withMore(car, more) : car;
+      add(name, moreCodes ? withMoreCodes(withData, moreCodes) : withData);
     },
   };
 }
@@ -133,4 +141,4 @@ async function loadGarage(read) {
   return createGarage(common, index, {}, read);
 }
 
-export { buildProfile, canonicalModule, withMore, createGarage, loadGarage, decode };
+export { buildProfile, canonicalModule, withMore, withMoreCodes, createGarage, loadGarage, decode };

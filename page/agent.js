@@ -4,14 +4,20 @@ import { codeInfo } from '../guides.js';
 
 const CODE = /^[PCBU][0-3][0-9A-F]{3}$/;
 
-function moduleMatches(code, profile) {
-  const found = [];
-  for (const [mod, entries] of Object.entries((profile && profile.moduleCodes) || {})) {
+function addMatches(found, map, code) {
+  for (const [mod, entries] of Object.entries(map || {})) {
+    if (found.has(mod)) continue;
     const raw = entries && Object.prototype.hasOwnProperty.call(entries, code) ? entries[code] : null;
     const meanings = Array.isArray(raw) ? raw.filter(Boolean) : raw ? [raw] : [];
-    if (meanings.length) found.push([mod, meanings.map(String)]);
+    if (meanings.length) found.set(mod, meanings.map(String));
   }
-  return found;
+}
+
+function moduleMatches(code, profile) {
+  const found = new Map();
+  addMatches(found, profile && profile.moduleCodes, code);
+  addMatches(found, profile && profile.extraCodes && profile.extraCodes.moduleCodes, code);
+  return [...found.entries()];
 }
 
 async function explainCode(code, module, profile, codeTexts) {

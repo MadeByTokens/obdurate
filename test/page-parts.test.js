@@ -3,6 +3,7 @@ import assert from 'node:assert';
 import { carFile } from './texts.js';
 import { createStore } from '../page/store.js';
 import { codeHistory, otherModules, showCodes } from '../page/codes.js';
+import { use } from '../lang.js';
 import { buildProfile } from '../cars.js';
 const profile = buildProfile(carFile('common'), carFile('toyota'));
 
@@ -255,6 +256,60 @@ test('showCodes renders multiple meanings and suppresses OBDex for make-overridd
     const explains = table.rows.flatMap((r) => findAll(r, (n) => n.className === 'explain'));
     assert.equal(explains.length, 1);
   } finally {
+    globalThis.document = previousDocument;
+  }
+});
+
+test('showCodes marks inEnglish meanings with lang=en and skips translation', () => {
+  const makeNode = (tag) => ({
+    tag, textContent: '', className: '', dataset: {}, children: [],
+    appendChild(child) { this.children.push(child); return child; },
+    append(...items) { this.children.push(...items); },
+    addEventListener() {},
+    querySelectorAll() { return []; },
+    insertRow() { return { insertCell() { return makeNode('td'); } }; },
+  });
+  const table = {
+    textContent: '', rows: [],
+    querySelectorAll() { return []; },
+    insertRow() { const cell = makeNode('td'); this.rows.push(cell); return { insertCell: () => cell }; },
+  };
+  const findAll = (node, pred, out = []) => {
+    if (!node || typeof node !== 'object') return out;
+    if (pred(node)) out.push(node);
+    for (const child of node.children || []) findAll(child, pred, out);
+    return out;
+  };
+  const previousDocument = globalThis.document;
+  globalThis.document = { createElement: makeNode };
+  try {
+    use('fr', {
+      'Depending on the model, this code can mean:': 'Selon le modèle, ce code peut signifier :',
+      'Single English text': 'NE DOIT PAS TRADUIRE',
+      'Multi A': 'NE DOIT PAS TRADUIRE A',
+    });
+    const history = [{
+      target: '7A1', name: 'Power steering', t: 1, codes: ['C1541', 'C1544'],
+      lines: [
+        { code: 'C1541', meaning: 'Single English text', meanings: ['Single English text'], replacesGeneral: true, inEnglish: true, state: ['Stored'], short: null, bad: false },
+        { code: 'C1544', meaning: ['Multi A', 'Multi B'], meanings: ['Multi A', 'Multi B'], replacesGeneral: true, inEnglish: true, state: ['Stored'], short: null, bad: false },
+      ],
+      guides: [], canClear: false,
+    }];
+    showCodes(table, history, { clean: [], unread: [], waiting: [], bodySkipped: false }, {
+      car: { make: 'Toyota', model: '', year: '' }, disabled: false, onClear() {}, onGuide() {}, inside() {}, explain: () => null, details: async () => null,
+    });
+    const single = table.rows.flatMap((r) => findAll(r, (n) => n.tag === 'div' && n.textContent === 'Single English text'));
+    assert.equal(single.length, 1);
+    assert.equal(single[0].lang, 'en');
+    const intro = table.rows.flatMap((r) => findAll(r, (n) => n.tag === 'div' && n.textContent === 'Selon le modèle, ce code peut signifier :'));
+    assert.equal(intro.length, 1);
+    const list = table.rows.flatMap((r) => findAll(r, (n) => n.tag === 'ul' && n.className === 'meanings'));
+    assert.equal(list.length, 1);
+    assert.equal(list[0].lang, 'en');
+    assert.deepEqual(list[0].children.map((li) => li.textContent), ['Multi A', 'Multi B']);
+  } finally {
+    use('en');
     globalThis.document = previousDocument;
   }
 });

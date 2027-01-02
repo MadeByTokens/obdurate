@@ -33,9 +33,9 @@ async function downloadApp() {
   await Promise.all([
     ...[...own, 'demo-car.js', 'note.js', 'page/my-car.js', 'page/inside.js', 'page/cleared.js', 'page/agent.js', 'credits.json', 'codes/index.json'].map(get),
     ...names.map(async (name) => {
-      const { more, guides } = await json(`cars/${name}.json`);
+      const { more, moreCodes, guides } = await json(`cars/${name}.json`);
       const texts = typeof guides === 'string' ? others.map((code) => guides.replace('guides/', `guides/${code}/`)) : [];
-      await Promise.all([more, guides, ...texts].filter((file) => typeof file === 'string').map((file) => get(`cars/${file}.json`)));
+      await Promise.all([more, moreCodes, guides, ...texts].filter((file) => typeof file === 'string').map((file) => get(`cars/${file}.json`)));
     }),
     ...others.flatMap((code) => [`lang/${code}.json`, ...names.map((name) => `cars/${code}/${name}.json`)]).map(get),
   ]);

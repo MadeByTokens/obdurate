@@ -187,7 +187,7 @@ What you share, email or copy yourself, and links you open, are not covered by i
 - [`demo-car.js`](demo-car.js): a simulated adapter and car, for the demo and the tests.
 - [`cars/`](cars): what is known about each make, as data: modules, values and guides. **To add a make
   or a guide, see [cars/README.md](cars/README.md)**; no code is needed for that.
-  `cars/guides/` holds the guides, which load after the page. `cars/obdb/` holds values from OBDb under their own license.
+  `cars/guides/` holds the guides, which load after the page. `cars/obdb/` holds values from OBDb under their own license. `cars/codes/` holds English-only make-specific trouble code texts.
 - [`cars.js`](cars.js), [`guides.js`](guides.js): turn that data into decoded values and step-by-step guides.
 - [`codes/`](codes): explanations of the generic codes; [codes/README.md](codes/README.md) tells where they come from and how to update them.
   [`code-texts.js`](code-texts.js) reads them.
@@ -205,7 +205,7 @@ What you share, email or copy yourself, and links you open, are not covered by i
   - `clear.js` and `record.js`: the questions before a clear and a recording.
   - `gate.js` (the first screen), `store.js` (what the phone keeps), `archive.js` and `sessions.js` (earlier sessions), `sharing.js` (Share, Download, Copy), `summary.js`.
   - `language.js` and `make.js` (the two lists), `my-car.js` (make, model and year for the searches), `inside.js` (what a full scan saved about a module), `translate.js`, `credits.js`, `element.js` (puts elements on the page).
-- [`test/`](test): the tests. [`tools/`](tools): `import-codes.js` makes `codes/`, with `judgement.js`; `check-obdb.js` checks `cars/obdb/`. [`eslint.config.js`](eslint.config.js): the rules of `npm run lint`.
+- [`test/`](test): the tests. [`tools/`](tools): `import-codes.js` makes `codes/`, with `judgement.js`; `import-toyota-codes.js` makes `cars/codes/toyota.json`; `check-obdb.js` checks `cars/obdb/`. [`eslint.config.js`](eslint.config.js): the rules of `npm run lint`.
 
 A test follows the links from this file: every document and every script has to be reachable from here.
 

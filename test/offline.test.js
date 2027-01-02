@@ -21,6 +21,7 @@ test('getting ready loads every file, and later none is asked for again', async 
   const reader = createReader(async (url) => { if (!online) throw new Error('offline'); asked.push(url); return fromDisk(url); });
   const names = await filesFor(reader.read);
   for (const make of Object.keys(json('cars/index.json'))) assert.ok(names.includes(`cars/${make}`) && names.includes(`cars/obdb/${make}`));
+  assert.ok(names.includes('cars/codes/toyota'));
   assert.ok(names.includes('cars/guides/fr/toyota') && names.includes('cars/guides/pt/common'));
   assert.ok(!names.some((name) => name.includes('details')));
   let last = 0;
@@ -100,6 +101,7 @@ test('the app opens without internet, and moves to a new version as a whole', { 
     await until("/Honda: loaded/.test(document.getElementById('status').textContent)");
     assert.ok(await run("fetch('codes/short/P04.json').then((r) => r.json()).then((d) => !!d.P0420)"));
     assert.ok(await run("fetch('cars/guides/fr/toyota.json').then((r) => r.ok)"));
+    assert.ok(await run("fetch('cars/codes/toyota.json').then((r) => r.json()).then((d) => !!d.moduleCodes.Airbag.B1000)"));
     assert.equal(await run("fetch('codes/details/P042.json').then(() => 'loaded', () => 'no internet')"), 'no internet');
 
     isOnline = true;

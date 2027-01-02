@@ -88,7 +88,7 @@ function codeHistory(state, profile) {
     lines: [...m.seen].map((code) => {
       const info = codeInfo(code, profile, target);
       const meaning = info ? (info.meanings.length === 1 ? info.meanings[0] : info.meanings) : null;
-      return { code, meaning, meanings: info ? info.meanings : [], replacesGeneral: !!(info && info.replacesGeneral), ...word(m, code) };
+      return { code, meaning, meanings: info ? info.meanings : [], replacesGeneral: !!(info && info.replacesGeneral), inEnglish: !!(info && info.inEnglish), ...word(m, code) };
     }),
     guides: guidesFor([...m.seen], profile.guides),
     canClear: !!m.clearable.length && !profile.secondAddress[target],
@@ -121,12 +121,15 @@ function addSearch(block, code, { make, model, year }) {
 
 function addCodeMeaning(block, entry, general) {
   const list = meaningsOf(entry);
+  const text = (item) => (entry.inEnglish ? String(item) : t(item));
   if (list.length > 1) {
     add(block, 'div', t('Depending on the model, this code can mean:'));
     const items = add(block, 'ul', '', 'meanings');
-    list.forEach((item) => add(items, 'li', t(item)));
+    if (entry.inEnglish) items.lang = 'en';
+    list.forEach((item) => add(items, 'li', text(item)));
   } else if (list.length === 1) {
-    add(block, 'div', t(list[0]));
+    const div = add(block, 'div', text(list[0]));
+    if (entry.inEnglish) div.lang = 'en';
   } else if (general) {
     add(block, 'div', general.title).lang = 'en';
   } else {

@@ -20,6 +20,6 @@
     "url": "https://github.com/kaikozlov/ghidra_rh850",
     "license": "MIT",
     "files": [],
-    "use": "What some Toyota airbag codes mean, and where some power steering, air conditioning and brake pedal values are in a reply. The words are ours."
+    "use": "Toyota-specific trouble code texts (in English), and where some power steering, air conditioning and brake pedal values are in a reply."
   }
 ]

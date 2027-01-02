@@ -91,6 +91,18 @@ test('no explanation says that one can drive with a code', () => {
       assert.doesNotMatch(d.text, /(you|owners?|drivers?) can (usually |still |safely )?(keep|continue|drive)|safe to (drive|continue)/i, code);
     }
   }
+  const extraDir = path.join(root, 'cars/codes');
+  for (const file of fs.readdirSync(extraDir).filter((f) => f.endsWith('.json'))) {
+    const data = json(`cars/codes/${file}`);
+    const groups = [data.codes || {}, ...Object.values(data.moduleCodes || {})];
+    for (const map of groups) {
+      for (const [code, meaning] of Object.entries(map)) {
+        for (const text of [meaning].flat()) {
+          assert.doesNotMatch(text, /harmless|can be ignored|no (danger|risk)|(safe|fine|ok) to drive|(keep|continue|still) driv/i, `${file} ${code}`);
+        }
+      }
+    }
+  }
 });
 
 test('all data from others is credited, with its license', () => {

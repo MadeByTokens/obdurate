@@ -82,7 +82,7 @@ test('the file of a make is downloaded only when needed, and never silently miss
   await lazy.prepare({ vin: 'JTTESTVIN00000000' });
   await lazy.prepare({ maker: 'Toyota' });
   assert.equal(lazy.get('Toyota').clearWait['780'], 60000);
-  assert.deepEqual(asked.slice(2), ['toyota', 'toyota', 'obdb/toyota']);
+  assert.deepEqual(asked.slice(2), ['toyota', 'toyota', 'obdb/toyota', 'codes/toyota']);
   await lazy.prepare({ vin: '1FTESTVIN00000000' });
   assert.equal(lazy.forVin('1FTESTVIN00000000').maker, null);
 });
@@ -306,6 +306,57 @@ test('checkCar validates moduleCodes and multi-meaning arrays', () => {
     [(c) => { c.moduleCodes = { Engine: { P0420: 'Shadows common guide.' } }; }, /P0420 already has its meaning in a guide/],
     [(c) => { c.guides[0].replacesGeneral = 'yes'; }, /replacesGeneral must be true or false/],
     [(c) => { c.guides[0].codes.C1401.replacesGeneral = 1; }, /C1401: replacesGeneral must be true or false/],
+  ];
+  for (const [change, expected] of broken) {
+    const car = copy();
+    change(car);
+    assert.match(checkCar(car, common).join('\n'), expected);
+  }
+});
+
+test('Toyota moreCodes loads real English-only meanings with proper precedence', () => {
+  assert.deepEqual(codeInfo('B1412', toyota, '7C4'), {
+    meanings: ['Ambient Temperature Sensor Circuit'],
+    source: 'make', module: 'Air conditioning', replacesGeneral: true, inEnglish: true,
+  });
+  assert.equal(meaningOf('B1421', toyota, '7C4'), 'Solar Sensor Circuit (Passenger Side)');
+  assert.equal(meaningOf('B1000', toyota, '780'), 'Airbag ECU Malfunction');
+  assert.equal(meaningOf('B1000', toyota, '784'), 'Airbag ECU Malfunction');
+  assert.equal(meaningOf('C1541', toyota, '7B0'), 'Open or Short Circuit in Rear Steering Angle Sensor Circuit');
+  assert.equal(meaningOf('C1541', toyota, '7A1'), 'Vehicle Speed Signal');
+  assert.deepEqual(meaningOf('C1544', toyota, '7A1'), [
+    'High Engine/Pseudo Engine Revolution Signal',
+    'High Pseudo Engine Revolution Signal',
+  ]);
+  assert.deepEqual(meaningOf('P1133', toyota, '7DF'), [
+    'A/F Sensor Circuit Response (Bank 1 Sensor 1)',
+    'Power Take-off Accel Position Sensor Circuit High',
+  ]);
+  assert.deepEqual(meaningOf('P1133', toyota, '7E0'), meaningOf('P1133', toyota, '700'));
+  assert.deepEqual(codeInfo('C0200', toyota, '7B0'), {
+    meanings: ['Front Speed Sensor RH Circuit'],
+    source: 'make', module: 'ABS / stability', replacesGeneral: true, inEnglish: true,
+  });
+  assert.equal(meaningOf('C0205', toyota, '7B0'), 'Front Speed Sensor LH Circuit');
+  assert.equal(codeInfo('B1801', toyota, '780').inEnglish, undefined);
+  assert.equal(codeInfo('B1801', toyota, '784').inEnglish, undefined);
+  assert.equal(codeInfo('B1650', toyota, '780').inEnglish, undefined);
+  assert.equal(codeInfo('C1404', toyota, '7B0').source, 'guide');
+  assert.equal(codeInfo('C1408', toyota, '7B0').source, 'guide');
+  assert.equal(codeInfo('P0420', toyota, '7DF').source, 'guide');
+  assert.equal(codeInfo('P0171', toyota, '7DF').source, 'guide');
+  assert.equal(meaningOf('P0010', toyota, '7DF'), null);
+  for (const placeholder of ['B2793', 'B2794', 'P0000']) assert.equal(meaningOf(placeholder, toyota, '7DF'), null);
+  assert.equal(meaningOf('B1412', garage.get('Honda'), '7C4'), null);
+});
+
+test('checkCar validates extraCodes', () => {
+  const broken = [
+    [(c) => { c.extraCodes = { codes: {}, moduleCodes: { UnknownMod: { C1541: 'Bad.' } } }; }, /extraCodes\.moduleCodes: module "UnknownMod" is not listed/],
+    [(c) => { c.extraCodes = { codes: { X999: 'Bad.' }, moduleCodes: {} }; }, /extraCodes: "X999" needs to be/],
+    [(c) => { c.extraCodes = { codes: {}, moduleCodes: { 'ABS / stability': { C1401: 'Dup guide.' } } }; }, /extraCodes\.moduleCodes: C1401 already has its meaning in a guide/],
+    [(c) => { c.extraCodes = { codes: { B1800: 'Dup main.' }, moduleCodes: {} }; }, /extraCodes: B1800 is already in codes/],
+    [(c) => { c.moduleCodes = { Airbag: { B1000: 'Main.' } }; c.extraCodes = { codes: {}, moduleCodes: { Airbag: { B1000: 'Extra.' } } }; }, /extraCodes\.moduleCodes: B1000 in "Airbag" is already in moduleCodes/],
   ];
   for (const [change, expected] of broken) {
     const car = copy();

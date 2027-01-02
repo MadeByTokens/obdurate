@@ -48,7 +48,7 @@ async function filesFor(read) {
   const cars = await Promise.all(names.map((name) => read(`cars/${name}`)));
   const isFile = (file) => typeof file === 'string';
   const guides = cars.map((car) => car.guides).filter(isFile);
-  const more = [...cars.map((car) => car.more).filter(isFile), ...guides];
+  const more = [...cars.map((car) => car.more).filter(isFile), ...cars.map((car) => car.moreCodes).filter(isFile), ...guides];
   return ['cars/index', 'lang/index', 'codes/index', 'credits', ...[...names, ...more].map((name) => `cars/${name}`),
     ...Object.keys(languages).filter((code) => code !== 'en').flatMap((code) => [`lang/${code}`, ...names.map((name) => `cars/${code}/${name}`), ...guides.map((file) => guideTexts(file, code))]),
     ...codes.short.map((block) => `codes/short/${block}`)];

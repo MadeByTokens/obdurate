@@ -29,7 +29,15 @@ const own = (object, key) => (object && Object.prototype.hasOwnProperty.call(obj
 const asList = (value) => (Array.isArray(value) ? value.filter(Boolean) : value ? [value] : []);
 const meaningsOf = ({ meaning, meanings }) => (meanings && meanings.length ? meanings : asList(meaning));
 
-// Code explanation from a profile (guides, moduleCodes, or codes), or null.
+function findInModuleCodes(map, code, keys) {
+  for (const key of keys) {
+    const meanings = asList(own(own(map, key), code));
+    if (meanings.length) return { meanings, module: key };
+  }
+  return null;
+}
+
+// Code explanation from a profile (guides, moduleCodes, codes, or extraCodes), or null.
 function codeInfo(code, profile, target = null) {
   if (!profile || !code) return null;
   const guide = (profile.guides || []).find((g) => own(g.codes, code));
@@ -37,15 +45,17 @@ function codeInfo(code, profile, target = null) {
     const words = guide.codes[code];
     return { meanings: [msg(words.meaning, words)], source: 'guide', module: null, replacesGeneral: !!(guide.replacesGeneral || words.replacesGeneral) };
   }
-  if (target && profile.moduleCodes) {
-    const { id, name, base } = canonicalModule(target, profile);
-    for (const key of [...new Set([target, id, name, base].filter(Boolean))]) {
-      const meanings = asList(own(own(profile.moduleCodes, key), code));
-      if (meanings.length) return { meanings, source: 'make', module: key, replacesGeneral: true };
-    }
-  }
-  const meanings = asList(own(profile.codes, code));
-  return meanings.length ? { meanings, source: 'make', module: null, replacesGeneral: true } : null;
+  const { id, name, base } = target ? canonicalModule(target, profile) : {};
+  const keys = target ? [...new Set([target, id, name, base].filter(Boolean))] : [];
+  const modHit = findInModuleCodes(profile.moduleCodes, code, keys);
+  if (modHit) return { ...modHit, source: 'make', replacesGeneral: true };
+  const direct = asList(own(profile.codes, code));
+  if (direct.length) return { meanings: direct, source: 'make', module: null, replacesGeneral: true };
+  const extra = profile.extraCodes;
+  const extraMod = extra && findInModuleCodes(extra.moduleCodes, code, keys);
+  if (extraMod) return { ...extraMod, source: 'make', replacesGeneral: true, inEnglish: true };
+  const extraDirect = extra ? asList(own(extra.codes, code)) : [];
+  return extraDirect.length ? { meanings: extraDirect, source: 'make', module: null, replacesGeneral: true, inEnglish: true } : null;
 }
 
 // Plain-word meaning: one string/Message, an array for several, or null.

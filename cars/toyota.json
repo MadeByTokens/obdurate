@@ -1,5 +1,6 @@
 {
   "more": "obdb/toyota",
+  "moreCodes": "codes/toyota",
   "modules": {
     "7B0": {"name": "ABS / stability"},
     "780": {"name": "Airbag", "clearWait": 60},

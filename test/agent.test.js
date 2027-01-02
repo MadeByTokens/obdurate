@@ -70,3 +70,29 @@ test('explainCode prefers make overrides over OBDex and falls back for guides', 
   assert.match(guide.title, /^Front right wheel speed sensor/);
   assert.ok(guidesLoaded >= 8);
 });
+
+test('explainCode uses real Toyota moreCodes data with module awareness', async () => {
+  const realToyota = buildProfile(carFile('common'), carFile('toyota'));
+  const data = {
+    C0205: { title: 'Stop Lamp Switch Circuit', causes: [{ rating: 'high', text: 'Switch' }] },
+    P0420: { title: 'Catalyst efficiency', causes: [{ rating: 'high', text: 'Catalyst' }] },
+  };
+  const codeTexts = {
+    load: async () => false,
+    explain: (code) => data[code] || null,
+    details: async (code) => (data[code] ? { text: 'Details', sources: ['https://example.com'] } : null),
+  };
+  const c0205Abs = await explainCode('C0205', '7B0', realToyota, codeTexts);
+  assert.deepEqual([c0205Abs.from, c0205Abs.module, c0205Abs.title], ['obdurate', 'ABS / stability', 'Front Speed Sensor LH Circuit']);
+  const c0205NoMod = await explainCode('C0205', null, realToyota, codeTexts);
+  assert.deepEqual([c0205NoMod.from, c0205NoMod.module, c0205NoMod.title], ['obdurate', 'ABS / stability', 'Front Speed Sensor LH Circuit']);
+  const c1541NoMod = await explainCode('C1541', null, realToyota, codeTexts);
+  assert.equal(c1541NoMod.from, 'obdurate');
+  assert.deepEqual(Object.keys(c1541NoMod.byModule).sort(), ['ABS / stability', 'Power steering']);
+  const c1541Eps = await explainCode('C1541', '7A1', realToyota, codeTexts);
+  assert.deepEqual([c1541Eps.from, c1541Eps.module, c1541Eps.title], ['obdurate', 'Power steering', 'Vehicle Speed Signal']);
+  const b1412NoMod = await explainCode('B1412', null, realToyota, codeTexts);
+  assert.deepEqual([b1412NoMod.from, b1412NoMod.module, b1412NoMod.title], ['obdurate', 'Air conditioning', 'Ambient Temperature Sensor Circuit']);
+  const cat = await explainCode('P0420', '7DF', realToyota, codeTexts);
+  assert.deepEqual([cat.from, cat.title], ['OBDex', 'Catalyst efficiency']);
+});
