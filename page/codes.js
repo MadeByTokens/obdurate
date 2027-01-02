@@ -93,14 +93,17 @@ function addLinkHint(parent) {
   if (navigator.maxTouchPoints > 1 && /iPhone|iPad|Macintosh/.test(navigator.userAgent)) add(parent, 'small', t('If a link does not open, hold it and choose Open Link.'));
 }
 
-// Searches that send the make and the code, nothing else.
-function addSearch(block, code, maker) {
-  const words = `${maker || ''} ${code}`.trim();
-  const link = (text, more) => Object.assign(add(add(block, 'div', '', 'search'), 'a', text),
-    { href: `https://www.google.com/search?q=${encodeURIComponent(words.replace(code, `"${code}"`) + more)}`, target: '_blank', rel: 'noopener noreferrer' });
-  link(t('Search Google: {words}', { words }), '');
-  link(t('Search US bulletins of car makers: {words}', { words }), ' site:static.nhtsa.gov');
-  add(block, 'small', `${maker ? t('Google receives the make and the code.') : t('Google receives the code. The app does not know the make, so results can be about others.')} ${t('Websites can be wrong, and a code can mean something else in another model.')} `);
+// Searches that send the code and what the car is called, nothing else. A bulletin is often for
+// several years, so that search leaves out the year.
+function addSearch(block, code, { make, model, year }) {
+  const wordsFor = (...car) => [...car, code].filter(Boolean).join(' ');
+  const link = (text, words, more) => Object.assign(add(add(block, 'div', '', 'search'), 'a', text),
+    { href: `https://www.google.com/search?q=${encodeURIComponent(`${words.slice(0, -code.length)}"${code}"${more}`)}`, target: '_blank', rel: 'noopener noreferrer' });
+  const all = wordsFor(year, make, model);
+  const short = wordsFor(make, model);
+  link(t('Search Google: {words}', { words: all }), all, '');
+  link(t('Search US bulletins of car makers: {words}', { words: short }), short, ' site:static.nhtsa.gov');
+  add(block, 'small', `${make ? t('Google receives the words in the link.') : t('Google receives the code. The app does not know the make, so results can be about others.')} ${t('Websites can be wrong, and a code can mean something else in another model.')} `);
   addLinkHint(block);
 }
 
@@ -163,7 +166,7 @@ function addOthers(table, addFold, { clean, unread, waiting, bodySkipped }) {
 
 // explain(code) gives the general explanation or null; details(code) resolves to more.
 // What the user opened stays open when the table is drawn again.
-function showCodes(table, history, others, { maker, disabled, onClear, onGuide, explain = () => null, details }) {
+function showCodes(table, history, others, { car, disabled, onClear, onGuide, explain = () => null, details }) {
   const opened = new Set([...table.querySelectorAll('details[open][data-fold]')].map((d) => d.dataset.fold));
   const addFold = (parent, id, className) => {
     const fold = add(parent, 'details', '', className);
@@ -184,7 +187,7 @@ function showCodes(table, history, others, { maker, disabled, onClear, onGuide, 
       add(block, 'span', ` ${state.map((s) => t(s)).join('. ')}`, bad ? 'bad' : '');
       const general = explain(code);
       const says = add(block, 'div', meaning ? t(meaning) : general ? general.title : t('The app has no explanation for this code. Most such codes are specific to the make.'));
-      if (!meaning) { if (general) says.lang = 'en'; else addSearch(block, code, maker); }
+      if (!meaning) { if (general) says.lang = 'en'; else addSearch(block, code, car); }
       if (general) addExplanation(addFold(block, `${target} ${code}`, 'explain'), code, general, details);
     }
     for (const guide of guides) button(cell, t('What could be checked? {guide}', { guide: guide.label }), () => onGuide(guide));

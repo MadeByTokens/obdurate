@@ -16,6 +16,7 @@ leaves out the serial numbers of modules (requests `1A8C` and `22F18C`): their `
 | `vin`, `maker` | The car. An opened file without any VIN counts as an unknown car. `maker` only in files without the VIN |
 | `adapter` | What the adapter says about itself: `{command: [lines]}` |
 | `entries` | Every question of the full scan with its raw answer: `{t, target, cmd, lines, error}` |
+| `car` | What the user calls the car: `{make, model, year}`, as typed. It stays in files without the VIN |
 | `codes` | Standard engine codes of the full scan: `{stored, pending, permanent}` |
 | `pids`, `modules`, `finished` | Standard values and modules that were found; when the scan was complete |
 | `checks` | Every reading of trouble codes, and every clearing; see below |

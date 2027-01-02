@@ -29,7 +29,6 @@
 <script type="module" src="guides.js"></script>
 <script type="module" src="code-texts.js"></script>
 <script type="module" src="cleared.js"></script>
-<script type="module" src="note.js"></script>
 <script type="module" src="session.js"></script>
 <script type="module" src="vin.js"></script>
 <script type="module" src="ai.js"></script>
@@ -96,6 +95,18 @@
 <p class="actions"><button type="button" autofocus data-t>Continue</button>
 <button type="button" data-t>Cancel</button></p>
 </dialog>
+<dialog id="carName" aria-labelledby="carNameTitle">
+<h2 id="carNameTitle" data-t>Which car is it?</h2>
+<p data-t>This makes the searches for its codes more exact. It stays on this phone and in the files you save, and Google receives it only when you tap a search.</p>
+<form method="dialog">
+<p><label><span data-t>Make</span><br><input name="make" type="text" maxlength="40" autocomplete="off" list="makers"></label></p>
+<datalist id="makers"></datalist>
+<p><label><span data-t>Model</span><br><input name="model" type="text" maxlength="40" autocomplete="off"></label></p>
+<p><label><span data-t>Year</span><br><input name="year" type="text" inputmode="numeric" maxlength="4" autocomplete="off"></label></p>
+<p class="actions"><button data-t>Save</button>
+<button type="button"></button></p>
+</form>
+</dialog>
 <div id="top">
 <p id="tryDemo"><a href="?demo" data-t>No adapter? Try a demo car</a></p>
 <p id="languageRow"><label><span aria-hidden="true">🌐</span> <select id="language" aria-label="Language"></select></label></p>
@@ -118,6 +129,7 @@
 
 <h2 data-t>1. Trouble codes (ignition on, engine off)</h2>
 <p class="warn" id="always" data-t><strong>You decide, at your own risk, together with an expert.</strong> What this page shows can be wrong or incomplete, and cars differ: yours may not react as expected. Nothing here is a recommendation. Only an expert who has examined the car can say what is wrong with it and whether it is safe to drive.</p>
+<p><button type="button" id="myCar" hidden></button></p>
 <button id="check" data-t>Check codes</button>
 <button id="wasCleared" data-t>Were they cleared recently?</button>
 <section id="cleared" aria-live="polite" hidden></section>

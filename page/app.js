@@ -5,7 +5,6 @@ import { vinOf } from '../messages.js';
 import { watchValues } from '../live.js';
 import { hasContent } from '../session.js';
 import { replay } from '../guides.js';
-import { workshopNote } from '../note.js';
 import { READS, clearedReport } from '../cleared.js';
 import { passGate } from './gate.js';
 import { createStore } from './store.js';
@@ -116,6 +115,7 @@ async function start() {
     return;
   }
   let shown = null; // the code history on the page
+  let myCar = null; // the form for the name of the car, when it has been loaded
 
   function save() {
     summary();
@@ -135,7 +135,7 @@ async function start() {
   function refreshCodes() {
     const history = codeHistory(store.state, car.profile);
     const show = () => showCodes($('codes'), history, otherModules(store.state, car.profile), {
-      maker: car.profile.maker,
+      car: { ...store.carName(), make: (store.carName() || {}).make || car.profile.maker },
       disabled: car.isAsking,
       onClear: createClear({ car, nameOf, ask, status }),
       onGuide: (entry) => guide.open(entry),
@@ -143,6 +143,7 @@ async function start() {
       details: codeTexts.details,
     });
     show();
+    if (myCar) myCar.show();
     shown = history;
     $('writeNote').hidden = !history.length;
     codeTexts.load(history.flatMap((m) => m.lines.map((l) => l.code)))
@@ -214,6 +215,7 @@ async function start() {
       await loadGuides();
       const history = codeHistory(store.state, car.profile);
       const [texts] = await Promise.all([language.textsOf(code), codeTexts.load(history.flatMap((m) => m.lines.map((l) => l.code)))]);
+      const { workshopNote } = await import('../note.js');
       return workshopNote({
         history, language: code, t: translator(texts), maker: car.profile.maker, demo: isDemo,
         runs: (store.state.guides || []).map((record) => replay(record, car.profile.guides)).filter(Boolean),
@@ -237,7 +239,8 @@ async function start() {
   const readCodes = async () => {
     if (!await checkCodes() && $('codes').rows.length) $('codes').scrollIntoView();
   };
-  $('check').addEventListener('click', readCodes);
+  const nameFirst = (go) => () => { if (myCar && !isDemo) myCar.first(go); else go(); };
+  $('check').addEventListener('click', nameFirst(readCodes));
   const fast = createFast({ open: $('fast'), panel: $('fastPanel'), choices: $('fastChoices'), close: $('fastClose') }, {
     guides: () => car.profile.guides,
     async onOpen() { if (!await loadGuides()) status(t('Not everything could be downloaded. Check the internet connection and try again.')); },
@@ -253,7 +256,7 @@ async function start() {
     status(t('Ready.'));
   }));
 
-  $('scan').addEventListener('click', () => {
+  $('scan').addEventListener('click', nameFirst(() => {
     if (!ask([t('A full scan sends thousands of questions to every module, including the brakes and airbag.'),
       t('Keep the car parked until it ends. A module could freeze, restart or turn on a warning light. If that happens, stop the scan, unplug the adapter, and switch the ignition off and on. If it stays, ask a workshop. You decide, at your own risk.'), t('Continue anyway?')])) { status(t('Scan not started.')); return; }
     car.run(async (s) => {
@@ -262,7 +265,7 @@ async function start() {
       $('bar').value = 1;
       status(t('Scan complete. Now record live values, or save the file.'));
     });
-  });
+  }));
 
   $('live').addEventListener('click', createRecording({
     car, store, ask, status, log, drivingNotice,
@@ -360,5 +363,11 @@ async function start() {
   document.documentElement.dataset.ready = 'yes';
   isStarted = true;
   loadGuides();
+  // These would make the start slower. They come right after it, in case the signal is lost later.
+  import('../note.js').catch(() => {}); // tried again when it is needed
+  import('./my-car.js').then(({ createMyCar }) => {
+    myCar = createMyCar({ dialog: $('carName'), button: $('myCar') }, { store, makers: garage.makers, onChange: refreshCodes });
+    myCar.show();
+  }).catch((e) => log(`Form not loaded: ${errorText(e)}`));
 }
 start();

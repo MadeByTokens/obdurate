@@ -113,6 +113,26 @@ test('code history: a code that returns after a confirmed clear is pointed out',
   assert.doesNotMatch(String(refused.lines[1].state), /CAME BACK/);
 });
 
+test('the name of a car belongs to that car', () => {
+  const store = createStore(fakeStorage());
+  const name = { make: 'Scion', model: 'xB', year: '2009' };
+  store.nameCar(name); // before its first scan
+  store.sawCar('A', 'Toyota');
+  assert.deepEqual([store.carName(), store.state.car], [name, name]);
+  store.startOver();
+  assert.deepEqual(store.carName(), name);
+  store.use({ ...store.state, car: undefined, vin: 'removed' }); // a file about an unknown car
+  assert.equal(store.carName(), null);
+  store.startOver({ sameCar: false });
+  store.sawCar('B', 'Toyota');
+  assert.deepEqual([store.carName(), store.car.asked], [null, false]);
+  const other = { make: 'Honda', model: 'Fit', year: '' };
+  store.startOver({ sameCar: false });
+  store.nameCar(other); // for the car that comes next
+  store.sawCar('C', 'Honda');
+  assert.deepEqual(store.carName(), other);
+});
+
 test('a new session for another car starts without the checks of the old one', () => {
   const store = createStore(fakeStorage());
   const old = store.state;

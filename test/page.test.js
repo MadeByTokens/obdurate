@@ -303,13 +303,81 @@ test('page', options, async (t) => {
       await until(() => /does not know the make/.test(codesText()));
       return { known, vin: saved().vin, other: [...q('codes').querySelectorAll('.search a')].map((a) => a.href) };
     }, (r) => {
-      assert.match(r.known.text, /B1234[^]*no explanation for this code[^]*Search Google: Toyota B1234[^]*receives the make and the code/);
+      assert.match(r.known.text, /B1234[^]*no explanation for this code[^]*Search Google: Toyota B1234[^]*Google receives the words in the link/);
       assert.doesNotMatch(r.known.text, /Open Link/);
       const google = 'https://www.google.com/search?q=';
       assert.deepEqual(r.known.links, [`${google}Toyota%20%22B1234%22`, `${google}Toyota%20%22B1234%22%20site%3Astatic.nhtsa.gov`].map((url) => [url, '_blank', 'noopener noreferrer']));
       assert.ok(r.vin && !JSON.stringify(r.known.links).includes(r.vin));
       assert.equal(r.other.find((url) => url.includes('B1234')), `${google}%22B1234%22`);
     }),
+
+    page('the name of the car is asked once, used in the searches, and can be changed', async () => {
+      q('terms').close();
+      await until(() => !q('myCar').hidden);
+      const offered = q('myCar').textContent;
+      fake.car.codes = { 780: [0x92, 0x34] };
+      localStorage.setItem('obdurate-modules', '["780"]');
+      const type = (words) => { for (const [name, text] of Object.entries(words)) q('carName').querySelector(`[name=${name}]`).value = text; };
+      q('check').click();
+      const first = { open: q('carName').open, sent: fake.car.sent.length };
+      type({ make: 'Scion', model: ' xB ', year: '2009' });
+      await press(q('carName').querySelector('form button'));
+      const links = () => [...row('Airbag').querySelectorAll('.search a')].map((a) => new URL(a.href).searchParams.get('q'));
+      const named = { button: q('myCar').textContent, links: links(), closed: !q('carName').open, file: saved().car, kept: JSON.parse(localStorage.getItem('obdurate-car')).name };
+      await press(q('check'));
+      const again = q('carName').open;
+      q('myCar').click();
+      const filled = q('carName').querySelector('[name=model]').value;
+      type({ model: 'xD' });
+      q('carName').querySelector('form button').click();
+      return { offered, first, named, again, filled, changed: links()[0] };
+    }, (r) => {
+      assert.match(r.offered, /^Add the make/);
+      assert.deepEqual(r.first, { open: true, sent: 0 });
+      const name = { make: 'Scion', model: 'xB', year: '2009' };
+      assert.deepEqual(r.named, { button: 'Car: 2009 Scion xB (change)', links: ['2009 Scion xB "B1234"', 'Scion xB "B1234" site:static.nhtsa.gov'], closed: true, file: name, kept: name });
+      assert.deepEqual([r.again, r.filled, r.changed], [false, 'xB', '2009 Scion xD "B1234"']);
+    }, '?name'),
+
+    page('an opened file keeps the name of its own car, and a scan does not ask about that one', async () => {
+      q('terms').close();
+      await until(() => !q('myCar').hidden);
+      const name = { make: 'Honda', model: 'Fit', year: '2012' };
+      const openFile = async (car) => {
+        const data = new DataTransfer();
+        data.items.add(new File([JSON.stringify({ app: 'obdurate', version: 2, started: '2026-01-02T00:00:00.000Z', live: [], events: [], checks: [], vin: 'removed', maker: 'Honda', ...car,
+          entries: [{ t: 1767312000000, target: '7C4', cmd: '13', lines: ['7CC 04 53 01 92 34'] }] })], 'scan.json'));
+        q('status').textContent = '';
+        q('openFile').files = data.files;
+        q('openFile').dispatchEvent(new Event('change'));
+        await untilStored(() => q('status').textContent === 'File opened.');
+        codesText();
+        return [q('myCar').textContent, new URL(q('codes').querySelector('.search a').href).searchParams.get('q')];
+      };
+      const named = await openFile({ car: name });
+      const unnamed = await openFile({});
+      q('check').click();
+      const asks = q('carName').open;
+      await untilStored(() => q('stop').disabled && saved().checks.length);
+      await finished();
+      return { named, unnamed, asks, after: q('myCar').textContent, car: saved().car };
+    }, (r) => {
+      assert.deepEqual(r.named, ['Car: 2012 Honda Fit (change)', '2012 Honda Fit "B1234"']);
+      assert.deepEqual(r.unnamed, ['Add the make, model and year of your car', 'Honda "B1234"']);
+      assert.equal(r.asks, false);
+      assert.match(r.after, /^Add the make/);
+      assert.equal(r.car, undefined);
+    }, '?name'),
+
+    page('the question about the car can be skipped, and does not come back', async () => {
+      q('terms').close();
+      await until(() => !q('myCar').hidden);
+      q('check').click();
+      await press(q('carName').querySelector('button[type=button]'));
+      const status = q('status').textContent;
+      await press(q('check'));
+      return { status, again: q('carName').open };
+    }, (r) => { assert.match(r.status, /^Codes read/); assert.equal(r.again, false); }, '?name'),
 
     page('the page downloads little, and explanations only when a code needs them', async () => {
       const loaded = () => performance.getEntriesByType('resource').map((e) => ({ name: new URL(e.name).pathname, size: e.decodedBodySize }))
@@ -331,7 +399,10 @@ test('page', options, async (t) => {
       const size = (list) => list.reduce((sum, e) => sum + e.size, 0);
       assert.deepEqual(r.start.filter((e) => e.name.startsWith('/codes/')), []);
       // The guides may have begun to load: they follow as soon as the page is ready.
-      const start = r.start.filter((e) => e.name !== '/cars/guides/common.json');
+      // So do two parts of the app.
+      const later = ['/cars/guides/common.json', '/note.js', '/page/my-car.js'];
+      const start = r.start.filter((e) => !later.includes(e.name));
+      assert.ok(later.slice(1).every((name) => fs.statSync(path.join(root, name)).size < 5000));
       assert.deepEqual(start.map((e) => e.name).filter((n) => n.startsWith('/cars/')).sort(), ['/cars/common.json', '/cars/index.json']);
       assert.ok(size(start) > 50000 && size(start) < 190000, `the page loads ${size(start)} bytes`);
       assert.ok(fs.statSync(path.join(root, 'cars/guides/common.json')).size < 50000);
@@ -917,12 +988,15 @@ test('page', options, async (t) => {
       await pressStored(row('Air conditioning').querySelector('button.clear'));
       await untilStored(() => /Nothing was cleared/.test(q('status').textContent));
       const other = { status: q('status').textContent, checks: saved().checks.length };
-      await pressStored(q('check'));
+      q('check').click();
+      other.asked = q('carName').open; // it is another car, so its name is asked
+      await pressStored(q('carName').querySelector('button[type=button]'));
       await pressStored(row('Air conditioning').querySelector('button.clear'));
       return { other, status: q('status').textContent, sent: fake.car.sent.filter((c) => c === '14' || c === '04') };
     }, (r) => {
       assert.match(r.other.status, /Nothing was cleared: this is not the car/);
       assert.equal(r.other.checks, 0);
+      assert.equal(r.other.asked, true);
       assert.match(r.status, /cleared\./);
       assert.deepEqual(r.sent, ['14']);
     }),

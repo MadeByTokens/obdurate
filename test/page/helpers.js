@@ -9,6 +9,8 @@ import { translatePage } from '../../page/translate.js';
 const fake = createFake();
 // ?gate opens the page like a first visit.
 if (!new URLSearchParams(location.search).has('gate')) localStorage.setItem('obdurate-gate', ENTRY_WORDS);
+// Only ?name asks which car it is, like a first visit.
+if (!new URLSearchParams(location.search).has('name') && !localStorage.getItem('obdurate-car')) localStorage.setItem('obdurate-car', '{"asked":true}');
 // ?language=fr opens the page in the language chosen on an earlier visit.
 if (new URLSearchParams(location.search).has('language')) localStorage.setItem('obdurate-language', JSON.stringify(new URLSearchParams(location.search).get('language')));
 Object.defineProperty(navigator, 'bluetooth', { value: fake.bluetooth });

@@ -57,7 +57,7 @@ const shape = (fields, needs = []) => (x) => !!x && typeof x === 'object' && !Ar
 const codes = listOf((x) => text(x) && /^[PCBU][0-9A-F]{4}$/.test(x));
 const kinds = shape({ stored: codes, pending: codes, permanent: codes }, ['stored', 'pending', 'permanent']);
 const isSession = shape({
-  id: text, started: date, name: text, notes: text, maker: orNull(text), vin: text, events: listOf(text),
+  id: text, started: date, name: text, notes: text, maker: orNull(text), car: shape({ make: text, model: text, year: text }), vin: text, events: listOf(text),
   entries: listOf(shape({ target: module, cmd: command, lines: listOf(text), error: text }, ['target', 'cmd'])),
   live: listOf((x) => Array.isArray(x) && x.length === 3 && number(x[0]) && text(x[1]) && text(x[2])),
   codes: kinds, pids: listOf(text), modules: listOf(module), finished: date,
