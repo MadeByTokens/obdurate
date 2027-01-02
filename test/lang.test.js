@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
-import { needed, json, root } from './texts.js';
+import { carTexts, needed, json, root } from './texts.js';
 import { msg, t, reading, use, choose, load, Failure, add } from '../lang.js';
 
 const languages = Object.keys(json('lang/index.json')).filter((l) => l !== 'en');
@@ -70,4 +70,17 @@ test('a language is loaded from all its files, and a missing file is an error', 
   assert.ok((await load(read, 'fr', ['guides/toyota']))[guide]);
   assert.deepEqual(await load(read, 'en', ['guides/toyota']), {});
   await assert.rejects(load(read, 'xx'));
+});
+
+test('carTexts extracts single and multi-meaning codes and moduleCodes without duplicates', () => {
+  const extracted = carTexts({
+    modules: { '7B0': { name: 'ABS / stability' } },
+    values: [{ name: 'Speed', on: 'On', off: 'Off' }],
+    codes: { B1800: 'Short.', B1655: ['Right buckle.', 'Driver buckle.'] },
+    moduleCodes: {
+      'ABS / stability': { C1541: 'ABS meaning.' },
+      'Power steering': { C1541: ['EPS A.', 'EPS B.', 'Short.'] },
+    },
+  });
+  assert.deepEqual(extracted, ['ABS / stability', 'Speed', 'On', 'Off', 'Short.', 'Right buckle.', 'Driver buckle.', 'ABS meaning.', 'EPS A.', 'EPS B.']);
 });

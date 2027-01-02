@@ -38,7 +38,13 @@ function guideTexts(guides) {
   return tidy([...guides.flatMap((g) => [g.title, g.symptom, g.unchecked]), ...words, ...steps]);
 }
 
-const carTexts = (car) => tidy([...Object.values(car.modules).map((m) => m.name), ...car.values.flatMap((v) => [v.name, v.on, v.off]), ...Object.values(car.codes || {})]);
+const codeStrings = (map) => Object.values(map || {}).flat();
+const carTexts = (car) => tidy([
+  ...Object.values(car.modules).map((m) => m.name),
+  ...car.values.flatMap((v) => [v.name, v.on, v.off]),
+  ...codeStrings(car.codes),
+  ...Object.values(car.moduleCodes || {}).flatMap(codeStrings),
+]);
 
 // A car file together with the one it names in `more`.
 function carFile(name) {
@@ -64,4 +70,4 @@ if (process.argv[1] === import.meta.filename) {
     console.log(file, JSON.stringify(texts.filter((x) => !have[x]), null, 1));
   }
 }
-export { needed, json, carFile, root };
+export { carTexts, needed, json, carFile, root };

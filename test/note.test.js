@@ -56,3 +56,22 @@ test('a walk that does not fit the guides any more is left out, and the last of 
   assert.doesNotMatch(text, /Result:/);
   assert.doesNotMatch(note({ runs: [startGuide(guidesFor(['C1405'], profile.guides)[0])] }), /Checked so far/);
 });
+
+test('the note lists multiple meanings and skips OBDex for make-overridden codes', async () => {
+  const customHistory = [{
+    target: '7B0', name: 'ABS / stability', t: 1, codes: ['C0205', 'C1541'],
+    lines: [
+      { code: 'C0205', meaning: 'Front left wheel speed sensor', meanings: ['Front left wheel speed sensor'], replacesGeneral: true, state: ['Stored'] },
+      { code: 'C1541', meaning: ['Meaning A', 'Meaning B'], meanings: ['Meaning A', 'Meaning B'], replacesGeneral: true, state: ['Stored'] },
+    ],
+  }];
+  const explain = (code) => (code === 'C0205' ? { title: 'Stop Lamp Switch Circuit' } : null);
+  const enText = workshopNote({ history: customHistory, runs: [], maker: 'Toyota', t: english, language: 'en', explain }).text;
+  assert.match(enText, /- C0205: Front left wheel speed sensor \[Stored\]/);
+  assert.doesNotMatch(enText, /Stop Lamp Switch Circuit/);
+  assert.match(enText, /- C1541: Depending on the model, this code can mean: Meaning A \/ Meaning B \[Stored\]/);
+
+  const frTexts = await load(async (name) => json(`${name}.json`), 'fr', ['guides/common', 'guides/toyota']);
+  const frText = workshopNote({ history: customHistory, runs: [], maker: 'Toyota', t: translator(frTexts), language: 'fr', explain }).text;
+  assert.match(frText, /- C1541: Selon le modèle, ce code peut signifier : Meaning A \/ Meaning B \[Stored\]/);
+});

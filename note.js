@@ -1,6 +1,6 @@
 // Writes the note for the workshop: what the car reports, what was checked, and what to ask
 // for before paying. No page access here.
-import { report } from './guides.js';
+import { meaningsOf, report } from './guides.js';
 
 
 // history: from codeHistory(). runs: guides that were followed. t, language and
@@ -9,9 +9,12 @@ import { report } from './guides.js';
 function workshopNote({ demo = false, history, runs, maker, t, language, explain = () => null }) {
   const codes = history.map(({ name, t: at, lines }) => [
     `${t(name)} (${t('checked {time}', { time: new Date(at).toLocaleString(language) })})`,
-    ...lines.map(({ code, meaning, state }) => {
-      const general = explain(code);
-      const what = meaning ? t(meaning) : general && general.title;
+    ...lines.map((line) => {
+      const { code, state, replacesGeneral } = line;
+      const list = meaningsOf(line).map((m) => t(m));
+      const general = replacesGeneral ? null : explain(code);
+      const what = list.length > 1 ? `${t('Depending on the model, this code can mean:')} ${list.join(' / ')}`
+        : list.length === 1 ? list[0] : general && general.title;
       return `- ${code}${what ? `: ${what}` : ''} [${state.map((s) => t(s)).join('. ')}]`;
     }),
   ].join('\n'));

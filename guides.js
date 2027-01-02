@@ -1,6 +1,7 @@
 // Runs the guides in cars/guides/*.json: small decision trees that lead from a trouble code to
 // the next thing to check. The format is described in cars/README.md. No page access here.
 import { fill, msg } from './lang.js';
+import { canonicalModule } from './cars.js';
 
 const ANSWERS = ['yes', 'no', 'unknown'];
 
@@ -24,10 +25,33 @@ function guidesFor(codes, guides) {
 const symptomsOf = (guides) => guides.filter((g) => g.symptom)
   .map((guide) => ({ guide, words: {}, title: guide.title, label: msg(guide.title), codes: [] }));
 
-// What a code means in plain words: from a guide, or the make's own list. Null if neither knows it.
-function meaningOf(code, { guides, codes }) {
-  const guide = guides.find((g) => g.codes[code]);
-  return guide ? msg(guide.codes[code].meaning, guide.codes[code]) : codes[code] || null;
+const own = (object, key) => (object && Object.prototype.hasOwnProperty.call(object, key) ? object[key] : null);
+const asList = (value) => (Array.isArray(value) ? value.filter(Boolean) : value ? [value] : []);
+const meaningsOf = ({ meaning, meanings }) => (meanings && meanings.length ? meanings : asList(meaning));
+
+// Code explanation from a profile (guides, moduleCodes, or codes), or null.
+function codeInfo(code, profile, target = null) {
+  if (!profile || !code) return null;
+  const guide = (profile.guides || []).find((g) => own(g.codes, code));
+  if (guide) {
+    const words = guide.codes[code];
+    return { meanings: [msg(words.meaning, words)], source: 'guide', module: null, replacesGeneral: !!(guide.replacesGeneral || words.replacesGeneral) };
+  }
+  if (target && profile.moduleCodes) {
+    const { id, name, base } = canonicalModule(target, profile);
+    for (const key of [...new Set([target, id, name, base].filter(Boolean))]) {
+      const meanings = asList(own(own(profile.moduleCodes, key), code));
+      if (meanings.length) return { meanings, source: 'make', module: key, replacesGeneral: true };
+    }
+  }
+  const meanings = asList(own(profile.codes, code));
+  return meanings.length ? { meanings, source: 'make', module: null, replacesGeneral: true } : null;
+}
+
+// Plain-word meaning: one string/Message, an array for several, or null.
+function meaningOf(code, profile, target = null) {
+  const info = codeInfo(code, profile, target);
+  return info ? (info.meanings.length === 1 ? info.meanings[0] : info.meanings) : null;
 }
 
 const changed = (n) => (n === 1 ? msg('changed 1 time') : msg('changed {n} times', { n }));
@@ -111,4 +135,4 @@ function replay(record, guides) {
   return run;
 }
 
-export { ANSWERS, changed, guidesFor, meaningOf, NOT_ENOUGH, report, replay, startGuide, symptomsOf };
+export { ANSWERS, changed, codeInfo, guidesFor, meaningOf, meaningsOf, NOT_ENOUGH, report, replay, startGuide, symptomsOf };

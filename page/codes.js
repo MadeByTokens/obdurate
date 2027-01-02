@@ -1,7 +1,7 @@
 // The table of trouble codes: what each module reports now, and what it reported before.
 import { msg, t, currentLanguage } from '../lang.js';
 import { add, addButton } from './element.js';
-import { guidesFor, meaningOf } from '../guides.js';
+import { codeInfo, guidesFor, meaningsOf } from '../guides.js';
 import { moduleReads, standardRead, STANDARD } from '../messages.js';
 
 // What the full scan read, as one check per module, each with its own time.
@@ -85,7 +85,11 @@ function codeHistory(state, profile) {
     ids: m.ids, // if it has two addresses
     codes: m.codes,
     unread: m.unread,
-    lines: [...m.seen].map((code) => ({ code, meaning: meaningOf(code, profile), ...word(m, code) })),
+    lines: [...m.seen].map((code) => {
+      const info = codeInfo(code, profile, target);
+      const meaning = info ? (info.meanings.length === 1 ? info.meanings[0] : info.meanings) : null;
+      return { code, meaning, meanings: info ? info.meanings : [], replacesGeneral: !!(info && info.replacesGeneral), ...word(m, code) };
+    }),
     guides: guidesFor([...m.seen], profile.guides),
     canClear: !!m.clearable.length && !profile.secondAddress[target],
   }));
@@ -113,6 +117,21 @@ function addSearch(block, code, { make, model, year }) {
   const words = (...car) => [...car, code].filter(Boolean).join(' ');
   link(t('Search Google: {words}', { words: words(year, make, model) }), [year, make, model], code);
   link(t('Search US bulletins of car makers: {words}', { words: words(make, model) }), [make, model], code, ' site:static.nhtsa.gov');
+}
+
+function addCodeMeaning(block, entry, general) {
+  const list = meaningsOf(entry);
+  if (list.length > 1) {
+    add(block, 'div', t('Depending on the model, this code can mean:'));
+    const items = add(block, 'ul', '', 'meanings');
+    list.forEach((item) => add(items, 'li', t(item)));
+  } else if (list.length === 1) {
+    add(block, 'div', t(list[0]));
+  } else if (general) {
+    add(block, 'div', general.title).lang = 'en';
+  } else {
+    add(block, 'div', t('The app has no explanation for this code. Most such codes are specific to the make.'));
+  }
 }
 
 // The general explanation of a code, from OBDex. More, with the original sources, is loaded when it is opened.
@@ -190,13 +209,13 @@ function showCodes(table, history, others, { car, disabled, onClear, onGuide, in
     addModuleSummary(cell, item);
     add(cell, 'small', checkedAt(at));
     addAddresses(cell, ids);
-    for (const { code, meaning, state, bad } of lines) {
+    for (const entry of lines) {
+      const { code, state, bad, replacesGeneral } = entry;
       const block = add(cell, 'div', '', 'code');
       searchLink(add(block, 'strong'), code, [car.year, car.make, car.model], code);
       add(block, 'span', ` ${state.map((s) => t(s)).join('. ')}`, bad ? 'bad' : '');
-      const general = explain(code);
-      const says = add(block, 'div', meaning ? t(meaning) : general ? general.title : t('The app has no explanation for this code. Most such codes are specific to the make.'));
-      if (!meaning && general) says.lang = 'en';
+      const general = replacesGeneral ? null : explain(code);
+      addCodeMeaning(block, entry, general);
       if (general) addExplanation(addFold(block, `${target} ${code}`, 'explain'), code, general, details);
       addSearch(block, code, car);
     }

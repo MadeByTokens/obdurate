@@ -2,6 +2,30 @@
 // The format is described in cars/README.md. No page or Bluetooth access here.
 // Recordings store engine values by their number only ("0C"), others as "module request".
 const keyOf = (v) => (v.read.startsWith('01') ? v.read.slice(2) : `${v.module} ${v.read}`);
+const own = (object, key) => (object && Object.prototype.hasOwnProperty.call(object, key) ? object[key] : null);
+const baseName = (name) => (name ? name.replace(/\s*[,(].*$/, '') || name : null);
+
+function findModuleKey(raw, second, names) {
+  for (const candidate of [raw, raw.toUpperCase()]) {
+    if (own(second, candidate) || own(names, candidate)) return candidate;
+  }
+  if (!names) return null;
+  const lower = raw.toLowerCase();
+  const found = Object.entries(names).find(([, n]) => n.toLowerCase() === lower);
+  return found ? found[0] : null;
+}
+
+// Resolves a module address or name to its canonical id, name, and base name.
+function canonicalModule(target, profile = null) {
+  const raw = typeof target === 'string' ? target.trim() : '';
+  if (!raw) return { id: null, name: null, base: null };
+  const second = profile && profile.secondAddress;
+  const names = profile && profile.moduleNames;
+  const key = findModuleKey(raw, second, names);
+  const id = (key && own(second, key)) || key || raw;
+  const name = own(names, id) || null;
+  return { id, name, base: baseName(name) };
+}
 
 // Bits count from 0, the highest bit of the first byte.
 const bit = (bytes, n) => !!((bytes[n >> 3] >> (7 - (n & 7))) & 1);
@@ -62,6 +86,7 @@ function buildProfile(common, car = null, read = null) {
     decode: (key, bytes) => items.filter((i) => i.key === key).flatMap((i) => i.values)
       .map((v) => decode(v, bytes)).filter(Boolean),
     codes: (car && car.codes) || {},
+    moduleCodes: (car && car.moduleCodes) || {},
     guides: guides.filter(Array.isArray).flat(),
     // True if this brought new guides.
     async loadGuides() {
@@ -108,4 +133,4 @@ async function loadGarage(read) {
   return createGarage(common, index, {}, read);
 }
 
-export { buildProfile, withMore, createGarage, loadGarage, decode };
+export { buildProfile, canonicalModule, withMore, createGarage, loadGarage, decode };

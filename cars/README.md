@@ -25,7 +25,8 @@ differently needs a change in `scan.js` and `clear.js` first.
 |---|---|
 | `modules` | By address: `name`; `clearWait` = seconds with the ignition on that the maker requires before clearing (without it, the app waits 60 as its own precaution); `sameAs` = this is a second address of that module |
 | `values` | What can be read and how to decode it |
-| `codes` | What codes without a guide mean, in your own words: `"B1800": "…"`. A code is either here or in a guide |
+| `codes` | What codes without a guide mean, in your own words: `"B1800": "…"`, or a list `["…", "…"]` when a code means different things on different models. A code is in a guide, `codes`, or `moduleCodes`. A make's own code meaning replaces any generic OBDex explanation |
+| `moduleCodes` | Like `codes`, grouped by module address or name (such as `"ABS / stability"` or `"Power steering"`), for codes whose meaning depends on which module reports them |
 | `guides` | The file with the guides for its codes, such as `guides/toyota` (a file in `guides/`), or `[]` |
 | `about` | Where the data comes from; not shown |
 | `more` | A second file with more `modules` and `values`, for data under another license |

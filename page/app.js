@@ -146,7 +146,7 @@ async function start() {
     if (myCar) myCar.show();
     shown = history;
     $('writeNote').hidden = !history.length;
-    codeTexts.load(history.flatMap((m) => m.lines.map((l) => l.code)))
+    codeTexts.load(history.flatMap((m) => m.lines.filter((l) => !l.replacesGeneral).map((l) => l.code)))
       .then((isNew) => { if (isNew && shown === history) show(); })
       .catch((e) => log(`Explanations not loaded: ${errorText(e)}`));
     if (isStarted) loadGuides();
@@ -214,7 +214,7 @@ async function start() {
     async write(code) {
       await loadGuides();
       const history = codeHistory(store.state, car.profile);
-      const [texts] = await Promise.all([language.textsOf(code), codeTexts.load(history.flatMap((m) => m.lines.map((l) => l.code)))]);
+      const [texts] = await Promise.all([language.textsOf(code), codeTexts.load(history.flatMap((m) => m.lines.filter((l) => !l.replacesGeneral).map((l) => l.code)))]);
       const { workshopNote } = await import('../note.js');
       return workshopNote({
         history, language: code, t: translator(texts), maker: car.profile.maker, demo: isDemo,
@@ -314,14 +314,9 @@ async function start() {
     explain: codeTexts.explain, withVin: !$('aiNoVin').checked, withSerials: !$('aiNoSerials').checked,
   });
   // Most browsers have nothing for agents, so they do not load this.
-  if (document.modelContext) import('./agent.js').then(({ agentTools, offerTools }) => offerTools(document.modelContext, agentTools({
+  if (document.modelContext) import('./agent.js').then(({ agentTools, explainCode, offerTools }) => offerTools(document.modelContext, agentTools({
     read: textForAi,
-    async explain(code) {
-      const [, details] = await Promise.all([codeTexts.load([code]), codeTexts.details(code)]);
-      const known = codeTexts.explain(code);
-      // An agent has to see whose words these are, above all the ratings.
-      return known && { code, from: 'OBDex', title: known.title, causes: known.causes.map((c) => ({ cause: c.text, ratingByOBDex: c.rating })), ...details };
-    },
+    explain: (code, module = null) => explainCode(code, module, car.profile, codeTexts),
   }))).then((offered) => { $('agentNote').hidden = !offered; }).catch((e) => log(`Agent tools not offered: ${errorText(e)}`));
   $('copyAi').addEventListener('click', async () => {
     try {

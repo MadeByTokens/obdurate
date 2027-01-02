@@ -23,7 +23,7 @@ Plain JSON files, addresses relative to this file. Replace P0420 with the code y
 ## Guides and car data
 
 - [cars/guides/common.json](cars/guides/common.json): decision trees, for the codes in each guide's `codes`, or for what the driver notices (`symptom`). Begin at `start` and follow `yes`, `no` or `unknown` through `steps` until a `result`.
-- [cars/index.json](cars/index.json): the makes with a file of their own and how their VINs start. `cars/<make>.json`: modules and values; `guides` names a file with more guides. `more` names a second file, such as [cars/obdb/toyota.json](cars/obdb/toyota.json), under CC BY-SA 4.0.
+- [cars/index.json](cars/index.json): the makes with a file of their own and how their VINs start. `cars/<make>.json`: modules, values and make-specific codes (`codes`, `moduleCodes`); `guides` names a file with more guides. `more` names a second file, such as [cars/obdb/toyota.json](cars/obdb/toyota.json), under CC BY-SA 4.0.
 - [cars/README.md](cars/README.md): the format of these files.
 
 ## Use the app
@@ -32,7 +32,7 @@ It is an unfinished personal project, not offered for general use. The first scr
 
 - [The app](./): needs Bluetooth in the browser: Chrome on Android, WebBLE on iPhone. The user has to pick the adapter and tap the buttons.
 - [The app with a demo car](./?demo): an invented car, no adapter needed. Good for trying the page.
-- Browsers with WebMCP get two tools that only read: `get_car_report` (everything read in this session; of the VIN only the first 11 characters, which tell the model and year, and no serial numbers, unless the user chose to include them) and `explain_trouble_code`.
+- Browsers with WebMCP get two tools that only read: `get_car_report` (everything read in this session; of the VIN only the first 11 characters, which tell the model and year, and no serial numbers, unless the user chose to include them) and `explain_trouble_code` (which also accepts an optional `module` address or name and checks make-specific meanings before OBDex).
 - Clearing codes is the user's decision, on the page. Do not press Clear or accept a warning for them.
 - **Copy for an AI** puts the same report on the clipboard.
 

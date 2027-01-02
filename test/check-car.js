@@ -11,9 +11,13 @@ function checkGuide(guide, valueIds) {
   if (!guide.id || !guide.title) bad('needs an id and a title');
   if (!guide.unchecked || !guide.othersFrom) bad('must say what it leaves unchecked, and where its other causes come from');
   if (!Object.keys(codes).length === !guide.symptom) bad('needs either codes or a symptom');
+  if ('replacesGeneral' in guide && typeof guide.replacesGeneral !== 'boolean') bad('replacesGeneral must be true or false');
   const uses = guide.symptom ? { symptom: {} } : codes;
   for (const code of Object.keys(codes)) if (!/^[PCBU][0-3][0-9A-F]{3}$/.test(code)) bad(`"${code}" is not a trouble code`);
-  for (const [code, words] of Object.entries(codes)) if (!words.meaning) bad(`${code} has no meaning in plain words`);
+  for (const [code, words] of Object.entries(codes)) {
+    if (!words.meaning) bad(`${code} has no meaning in plain words`);
+    if ('replacesGeneral' in words && typeof words.replacesGeneral !== 'boolean') bad(`${code}: replacesGeneral must be true or false`);
+  }
   if (!steps[start]) return [...problems, `guide ${guide.id}: start step "${start}" does not exist`];
 
   for (const [id, s] of Object.entries(steps)) {
@@ -52,6 +56,28 @@ function checkGuide(guide, valueIds) {
   return [...new Set(problems)];
 }
 
+const isValidMeaning = (value) => (typeof value === 'string' ? value.trim().length > 0
+  : Array.isArray(value) && value.length >= 2 && value.every((m) => typeof m === 'string' && m.trim().length > 0) && new Set(value).size === value.length);
+
+function checkModuleCodes(moduleCodes, modules, codes, inGuides) {
+  const problems = [];
+  const validModules = new Set(Object.entries(modules).filter(([, m]) => !m.sameAs)
+    .flatMap(([id, m]) => [id, m.name, m.name && (m.name.replace(/\s*[,(].*$/, '') || m.name)]).filter(Boolean));
+  for (const [mod, entries] of Object.entries(moduleCodes || {})) {
+    if (!validModules.has(mod)) problems.push(`moduleCodes: module "${mod}" is not listed`);
+    if (!entries || typeof entries !== 'object' || Array.isArray(entries)) {
+      problems.push(`moduleCodes: "${mod}" needs a map of trouble codes`);
+      continue;
+    }
+    for (const [code, meaning] of Object.entries(entries)) {
+      if (!/^[PCBU][0-3][0-9A-F]{3}$/.test(code) || !isValidMeaning(meaning)) problems.push(`moduleCodes: "${code}" in "${mod}" needs to be a trouble code with a meaning`);
+      if (inGuides.includes(code)) problems.push(`moduleCodes: ${code} already has its meaning in a guide`);
+      if (codes && Object.prototype.hasOwnProperty.call(codes, code)) problems.push(`moduleCodes: ${code} is already in codes`);
+    }
+  }
+  return problems;
+}
+
 function checkCar(car, common = null) {
   const problems = [];
   const modules = { ...(common && common.modules), ...car.modules };
@@ -64,11 +90,13 @@ function checkCar(car, common = null) {
     if (m.sameAs && !modules[m.sameAs]) problems.push(`module ${id}: ${m.sameAs} does not exist`);
     if ('clearWait' in m && !(m.clearWait > 0 && m.clearWait <= 600)) problems.push(`module ${id}: clearWait is in seconds, up to 600`);
   }
-  const inGuides = car.guides.flatMap((g) => Object.keys(g.codes || {}));
+  const inGuides = [...(common && Array.isArray(common.guides) ? common.guides : []), ...car.guides]
+    .flatMap((g) => Object.keys(g.codes || {}));
   for (const [code, meaning] of Object.entries(car.codes || {})) {
-    if (!/^[PCBU][0-3][0-9A-F]{3}$/.test(code) || !meaning) problems.push(`codes: "${code}" needs to be a trouble code with a meaning`);
+    if (!/^[PCBU][0-3][0-9A-F]{3}$/.test(code) || !isValidMeaning(meaning)) problems.push(`codes: "${code}" needs to be a trouble code with a meaning`);
     if (inGuides.includes(code)) problems.push(`codes: ${code} already has its meaning in a guide`);
   }
+  problems.push(...checkModuleCodes(car.moduleCodes, modules, car.codes, inGuides));
   const ids = values.map((v) => v.id);
   // The same value on other model years may have the same name.
   const names = values.map((v) => (v.some ? `${v.name} ${v.module} ${v.read}` : v.name));

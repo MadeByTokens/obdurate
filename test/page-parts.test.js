@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert';
 import { carFile } from './texts.js';
 import { createStore } from '../page/store.js';
-import { codeHistory, otherModules } from '../page/codes.js';
+import { codeHistory, otherModules, showCodes } from '../page/codes.js';
 import { buildProfile } from '../cars.js';
 const profile = buildProfile(carFile('common'), carFile('toyota'));
 
@@ -169,4 +169,92 @@ test('another car drops the remembered modules; the same car keeps them', () => 
   assert.deepEqual(store.knownModules(), ['7E0']);
   store.sawCar('B', null);
   assert.equal(store.knownModules(), null);
+});
+
+test('codeHistory resolves moduleCodes, multi-meaning entries, and replacesGeneral flags', () => {
+  const rich = {
+    ...profile,
+    moduleCodes: {
+      'ABS / stability': { C1541: 'ABS meaning', C0205: 'Front left wheel speed sensor' },
+      'Power steering': { C1541: ['EPS meaning A', 'EPS meaning B'] },
+    },
+  };
+  const history = codeHistory({
+    started: 0, entries: [], checks: [
+      { t: 1, codes: { '7B0': ['C1541', 'C0205', 'C1405'], '7A1': ['C1541'], '7DF': ['P0171'] }, active: {} },
+    ],
+  }, rich);
+  const by = (target, code) => history.find((m) => m.target === target).lines.find((l) => l.code === code);
+  assert.deepEqual([by('7B0', 'C1541').meaning, by('7B0', 'C1541').replacesGeneral], ['ABS meaning', true]);
+  assert.deepEqual([by('7B0', 'C0205').meaning, by('7B0', 'C0205').replacesGeneral], ['Front left wheel speed sensor', true]);
+  assert.deepEqual([by('7A1', 'C1541').meaning, by('7A1', 'C1541').meanings, by('7A1', 'C1541').replacesGeneral], [
+    ['EPS meaning A', 'EPS meaning B'], ['EPS meaning A', 'EPS meaning B'], true,
+  ]);
+  assert.equal(by('7B0', 'C1405').replacesGeneral, false);
+  assert.match(String(by('7DF', 'P0171').meaning), /^System too lean/);
+  assert.equal(by('7DF', 'P0171').replacesGeneral, false);
+});
+
+test('showCodes renders multiple meanings and suppresses OBDex for make-overridden codes', () => {
+  const makeNode = (tag) => {
+    const node = {
+      tag, textContent: '', className: '', dataset: {}, children: [],
+      appendChild(child) { this.children.push(child); return child; },
+      append(...items) { this.children.push(...items); },
+      addEventListener() {},
+      querySelectorAll() { return []; },
+      insertRow() { return { insertCell() { return makeNode('td'); } }; },
+    };
+    return node;
+  };
+  const table = {
+    textContent: '', rows: [],
+    querySelectorAll() { return []; },
+    insertRow() { const cell = makeNode('td'); this.rows.push(cell); return { insertCell: () => cell }; },
+  };
+  const findAll = (node, pred, out = []) => {
+    if (!node || typeof node !== 'object') return out;
+    if (pred(node)) out.push(node);
+    for (const child of node.children || []) findAll(child, pred, out);
+    return out;
+  };
+  const allText = (node) => (typeof node === 'string' ? node
+    : [node.textContent || '', ...(node.children || []).map(allText)].join(' '));
+  const previousDocument = globalThis.document;
+  globalThis.document = { createElement: makeNode };
+  try {
+    const history = [
+      {
+        target: '7B0', name: 'ABS / stability', t: 1, codes: ['C0205', 'C1541'],
+        lines: [
+          { code: 'C0205', meaning: 'Front left wheel speed sensor', meanings: ['Front left wheel speed sensor'], replacesGeneral: true, state: ['Stored'], short: null, bad: false },
+          { code: 'C1541', meaning: ['Meaning A', 'Meaning B'], meanings: ['Meaning A', 'Meaning B'], replacesGeneral: true, state: ['Stored'], short: null, bad: false },
+        ],
+        guides: [], canClear: false,
+      },
+      {
+        target: '7DF', name: 'Engine (standard codes)', t: 1, codes: ['P0171'],
+        lines: [{ code: 'P0171', meaning: null, meanings: [], replacesGeneral: false, state: ['Stored'], short: null, bad: false }],
+        guides: [], canClear: false,
+      },
+    ];
+    const explain = (code) => (code === 'C0205' ? { title: 'Stop Lamp Switch Circuit', causes: [{ rating: 'high', text: 'Bad switch' }] }
+      : code === 'P0171' ? { title: 'System too lean', causes: [{ rating: 'high', text: 'Vacuum leak' }] } : null);
+    showCodes(table, history, { clean: [], unread: [], waiting: [], bodySkipped: false }, {
+      car: { make: 'Toyota', model: '', year: '' }, disabled: false, onClear() {}, onGuide() {}, inside() {}, explain, details: async () => null,
+    });
+    const text = table.rows.map(allText).join('\n');
+    assert.match(text, /Front left wheel speed sensor/);
+    assert.doesNotMatch(text, /Stop Lamp Switch Circuit/);
+    assert.match(text, /Depending on the model, this code can mean:/);
+    assert.match(text, /Meaning A.*Meaning B/);
+    assert.match(text, /System too lean/);
+    const lists = table.rows.flatMap((r) => findAll(r, (n) => n.tag === 'ul' && n.className === 'meanings'));
+    assert.equal(lists.length, 1);
+    assert.deepEqual(lists[0].children.map((li) => li.textContent), ['Meaning A', 'Meaning B']);
+    const explains = table.rows.flatMap((r) => findAll(r, (n) => n.className === 'explain'));
+    assert.equal(explains.length, 1);
+  } finally {
+    globalThis.document = previousDocument;
+  }
 });

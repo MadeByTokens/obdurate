@@ -436,7 +436,7 @@ test('page', options, async (t) => {
       const start = r.start.filter((e) => !later.includes(e.name));
       assert.ok(later.slice(1).every((name) => fs.statSync(path.join(root, name)).size < 5000));
       assert.deepEqual(start.map((e) => e.name).filter((n) => n.startsWith('/cars/')).sort(), ['/cars/common.json', '/cars/index.json']);
-      assert.ok(size(start) > 50000 && size(start) < 190000, `the page loads ${size(start)} bytes`);
+      assert.ok(size(start) > 50000 && size(start) < 195000, `the page loads ${size(start)} bytes`);
       assert.ok(fs.statSync(path.join(root, 'cars/guides/common.json')).size < 50000);
       assert.deepEqual(r.first.map((e) => e.name).sort(), ['/codes/index.json', '/codes/short/P01.json']);
       assert.ok(size(r.first) < 90000, `an explanation loads ${size(r.first)} bytes`);
@@ -974,10 +974,13 @@ test('page', options, async (t) => {
         names: window.offered.map((x) => x.name), readOnly: window.offered.every((x) => x.annotations.readOnlyHint),
         vin: saved().vin, report: await tool('get_car_report').execute({}),
         code: await tool('explain_trouble_code').execute({ code: ' p0420 ' }),
+        own: await tool('explain_trouble_code').execute({ code: 'B1801' }),
+        ownAlias: await tool('explain_trouble_code').execute({ code: 'B1801', module: '784' }),
+        guide: await tool('explain_trouble_code').execute({ code: 'C1405', module: '7B0' }),
         unknown: await tool('explain_trouble_code').execute({ code: 'P1ABC' }),
         bad: await tool('explain_trouble_code').execute({ code: '../x' }).catch((e) => e.message),
       };
-    }, ({ names, readOnly, vin, report, code, unknown, bad }) => {
+    }, ({ names, readOnly, vin, report, code, own, ownAlias, guide, unknown, bad }) => {
       assert.deepEqual(names, ['get_car_report', 'explain_trouble_code']);
       assert.ok(readOnly && vin);
       assert.match(report, /Trouble codes:\n- /);
@@ -985,8 +988,34 @@ test('page', options, async (t) => {
       assert.ok(code.title && code.text && code.sources.length);
       assert.equal(code.from, 'OBDex');
       assert.match(code.causes[0].ratingByOBDex, /^(high|medium|low)$/);
+      assert.equal(own.from, 'obdurate');
+      assert.equal(own.maker, 'Toyota');
+      assert.match(own.title, /Driver airbag/);
+      assert.equal(ownAlias.from, 'obdurate');
+      assert.match(ownAlias.title, /Driver airbag/);
+      assert.equal(guide.from, 'obdurate');
+      assert.match(guide.title, /^Front right wheel speed sensor/);
       assert.equal(unknown.known, false);
       assert.match(bad, /Not a trouble code/);
+    }),
+
+    page('a make-specific code on a second address translates without loading OBDex', async () => {
+      fake.car.engine = { '03': [], '07': [], '0A': [] };
+      fake.car.codes = { 784: [0x98, 0x01] };
+      localStorage.setItem('obdurate-modules', '["784"]');
+      await press(q('check'));
+      const en = row('Airbag').innerText;
+      q('language').value = 'fr';
+      q('language').dispatchEvent(new Event('change'));
+      await until(() => /coupure dans le circuit/.test(codesText()));
+      const fr = row('Coussins gonflables').innerText;
+      const loadedCodes = performance.getEntriesByType('resource').map((e) => new URL(e.name).pathname).filter((n) => n.startsWith('/codes/'));
+      return { en, fr, loadedCodes, explains: document.querySelectorAll('.explain').length };
+    }, (r) => {
+      assert.match(r.en, /B1801[^]*Driver airbag: break in the circuit/);
+      assert.match(r.fr, /B1801[^]*coupure dans le circuit/);
+      assert.deepEqual(r.loadedCodes, []);
+      assert.equal(r.explains, 0);
     }),
     page('the text for an AI has the readings and the language, and the VIN only if the user wants it', async () => {
       const copied = [];

@@ -3,7 +3,7 @@
 // Of the VIN only the start is in it, and no serial numbers, unless the user wants them. No page access here.
 import { translator } from './lang.js';
 import { hex, parseMessages, vinOf } from './messages.js';
-import { report } from './guides.js';
+import { meaningsOf, report } from './guides.js';
 import { withoutSerials, withoutVin } from './vin.js';
 import { clearedReport, READS } from './cleared.js';
 
@@ -136,6 +136,15 @@ function sinceCleared(values) {
   ];
 }
 
+function codeLine(nameOf, target, line, explain) {
+  const { code, state: now, replacesGeneral } = line;
+  const list = meaningsOf(line);
+  const general = replacesGeneral ? null : explain(code);
+  const what = list.length > 1 ? `depending on the model: ${list.join(' / ')}`
+    : list.length === 1 ? String(list[0]) : general && general.title;
+  return `- ${nameOf(target)}: ${code}${what ? ` (${what})` : ''}. ${now.join('. ')}`;
+}
+
 // state: the session. history and runs: as for the note. withVin, withSerials: the user chose to include them.
 function aiText({ state: session, vins, history, runs, profile, answerIn, explain = () => null, withVin = false, withSerials = false }) {
   const part = (title, lines) => (lines.length ? [[title, ...lines].join('\n')] : []);
@@ -156,10 +165,7 @@ function aiText({ state: session, vins, history, runs, profile, answerIn, explai
       `Session begun: ${state.started}`,
       ...(state.name ? [`Name of the session: ${state.name}`] : [])].join('\n'),
     ...part('Notes of the owner:', state.notes ? [state.notes] : []),
-    ...part('Trouble codes:', history.flatMap(({ target, lines }) => lines.map(({ code, meaning, state: now }) => {
-      const what = meaning || (explain(code) || {}).title;
-      return `- ${nameOf(target)}: ${code}${what ? ` (${what})` : ''}. ${now.join('. ')}`;
-    }))),
+    ...part('Trouble codes:', history.flatMap(({ target, lines }) => lines.map((line) => codeLine(nameOf, target, line, explain)))),
     ...(history.length ? [] : ['Trouble codes: none were read.']),
     ...part('Every reading of the codes:', checksOf(state.checks, nameOf)),
     ...part('Since the engine codes were cleared:', sinceCleared(state.values)),

@@ -93,3 +93,26 @@ test('the user can include the VIN and the serial numbers, each on its own', () 
     assert.deepEqual([has(said), said.includes('042788'), serial(said)], [withVin, withVin, withSerials]);
   }
 });
+
+test('module-scoped codes, multi-meaning codes, and OBDex overrides are formatted properly', () => {
+  const rich = {
+    ...profile,
+    moduleCodes: {
+      'ABS / stability': { C1541: 'ABS meaning', C0205: 'Front left wheel speed sensor' },
+      'Power steering': { C1541: ['EPS meaning A', 'EPS meaning B'] },
+    },
+  };
+  const state = {
+    started: 0, entries: [], live: [],
+    checks: [{ t: '2026-01-01T00:00:00Z', codes: { '7B0': ['C1541', 'C0205'], '7A1': ['C1541'] }, active: {} }],
+  };
+  const text = aiText({
+    state, vins: [], runs: [], profile: rich, answerIn: 'English',
+    history: codeHistory(state, rich),
+    explain: (code) => (code === 'C0205' ? { title: 'Stop Lamp Switch Circuit' } : null),
+  });
+  assert.match(text, /ABS \/ stability \[7B0\]: C1541 \(ABS meaning\)/);
+  assert.match(text, /Power steering \[7A1\]: C1541 \(depending on the model: EPS meaning A \/ EPS meaning B\)/);
+  assert.match(text, /ABS \/ stability \[7B0\]: C0205 \(Front left wheel speed sensor\)/);
+  assert.doesNotMatch(text, /Stop Lamp Switch Circuit/);
+});

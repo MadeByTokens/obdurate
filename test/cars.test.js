@@ -4,8 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { checkCar } from './check-car.js';
 import { carFile, json } from './texts.js';
-import { createGarage, loadGarage } from '../cars.js';
-import { guidesFor, meaningOf, startGuide, symptomsOf } from '../guides.js';
+import { canonicalModule, createGarage, loadGarage } from '../cars.js';
+import { codeInfo, guidesFor, meaningOf, startGuide, symptomsOf } from '../guides.js';
 
 const dir = path.join(import.meta.dirname, '../cars');
 const load = (name) => JSON.parse(fs.readFileSync(path.join(dir, `${name}.json`), 'utf8'));
@@ -212,4 +212,104 @@ test('Mazda: found by its VIN, signed numbers, and "not known" is no reading', (
   const counts = Array(39).fill(0);
   counts[9] = 4;
   assert.deepEqual(text('7E0 22053B', counts), ['0', '4', '0', '0']);
+});
+
+test('canonicalModule resolves variant, second, and unknown addresses safely', () => {
+  assert.deepEqual(canonicalModule('7DF', toyota), { id: '7DF', name: 'Engine (standard codes)', base: 'Engine' });
+  assert.deepEqual(canonicalModule('7E0', toyota), { id: '7E0', name: 'Engine', base: 'Engine' });
+  assert.deepEqual(canonicalModule('700', toyota), { id: '700', name: 'Engine, newer models', base: 'Engine' });
+  assert.deepEqual(canonicalModule('7b0', toyota), { id: '7B0', name: 'ABS / stability', base: 'ABS / stability' });
+  assert.deepEqual(canonicalModule(' 784 ', toyota), { id: '780', name: 'Airbag', base: 'Airbag' });
+  assert.deepEqual(canonicalModule('7C2', toyota), { id: '7C0', name: 'Instrument panel', base: 'Instrument panel' });
+  assert.deepEqual(canonicalModule('ABS / stability', toyota), { id: '7B0', name: 'ABS / stability', base: 'ABS / stability' });
+  assert.deepEqual(canonicalModule('abs / stability', toyota), { id: '7B0', name: 'ABS / stability', base: 'ABS / stability' });
+  assert.deepEqual(canonicalModule('Airbag, second address', toyota), { id: '780', name: 'Airbag', base: 'Airbag' });
+  assert.deepEqual(canonicalModule('Engine (standard codes)', toyota), { id: '7DF', name: 'Engine (standard codes)', base: 'Engine' });
+  assert.deepEqual(canonicalModule('Engine, newer models', toyota), { id: '700', name: 'Engine, newer models', base: 'Engine' });
+  assert.deepEqual(canonicalModule('710', { moduleNames: { 710: 'Engine (diesel), newer models' }, secondAddress: {} }), {
+    id: '710', name: 'Engine (diesel), newer models', base: 'Engine',
+  });
+  assert.deepEqual(canonicalModule('750/40', toyota), { id: '750/40', name: null, base: null });
+  assert.deepEqual(canonicalModule(null, toyota), { id: null, name: null, base: null });
+  assert.deepEqual(canonicalModule('   ', toyota), { id: null, name: null, base: null });
+  assert.deepEqual(canonicalModule('constructor', toyota), { id: 'constructor', name: null, base: null });
+});
+
+test('codeInfo and meaningOf are module-aware, multi-meaning-aware, and prototype-safe', () => {
+  const car = copy();
+  car.moduleCodes = {
+    'ABS / stability': { C1541: 'Rear steering angle sensor fault.' },
+    'Power steering': { C1541: 'Vehicle speed signal fault.', C1544: ['High engine speed signal.', 'High pseudo engine speed signal.'] },
+    Engine: { P1133: ['Air/fuel sensor response.', 'PTO pedal sensor high.'] },
+    Airbag: { B1001: 'Airbag unit fault.' },
+    '7B0': { C0205: 'Front left wheel speed sensor fault.' },
+  };
+  car.codes.B1655 = ['Right buckle switch fault.', 'Driver side buckle switch fault.'];
+  car.guides = [
+    ...car.guides,
+    { ...car.guides[0], id: 'override-guide', replacesGeneral: true, codes: { P0420: { wheel: 'FR', place: 'Front right', wheelname: 'front right', meaning: 'Toyota catalyst note.' } } },
+  ];
+  const profile = garage.get('Toyota');
+  const rich = { ...profile, codes: car.codes, moduleCodes: car.moduleCodes, guides: car.guides };
+
+  assert.equal(meaningOf('C1541', rich, '7B0'), 'Rear steering angle sensor fault.');
+  assert.equal(meaningOf('C1541', rich, '7A1'), 'Vehicle speed signal fault.');
+  assert.equal(meaningOf('C1541', rich, '7C4'), null);
+  assert.equal(meaningOf('C1541', rich), null);
+  assert.deepEqual(meaningOf('P1133', rich, '7DF'), ['Air/fuel sensor response.', 'PTO pedal sensor high.']);
+  assert.deepEqual(meaningOf('P1133', rich, '700'), ['Air/fuel sensor response.', 'PTO pedal sensor high.']);
+  assert.equal(meaningOf('B1001', rich, '784'), 'Airbag unit fault.');
+  assert.equal(meaningOf('C0205', rich, '7B0'), 'Front left wheel speed sensor fault.');
+  assert.equal(meaningOf('C0205', rich, 'ABS / stability'), 'Front left wheel speed sensor fault.');
+  assert.equal(meaningOf('C0205', rich, 'abs / stability'), 'Front left wheel speed sensor fault.');
+  assert.equal(meaningOf('C1541', rich, '7b0'), 'Rear steering angle sensor fault.');
+  assert.equal(meaningOf('B1999', { ...rich, codes: { B1999: [''] } }, '780'), null);
+  assert.deepEqual(codeInfo('C1544', rich, '7A1'), {
+    meanings: ['High engine speed signal.', 'High pseudo engine speed signal.'],
+    source: 'make', module: 'Power steering', replacesGeneral: true,
+  });
+  assert.deepEqual(codeInfo('B1655', rich, '780'), {
+    meanings: ['Right buckle switch fault.', 'Driver side buckle switch fault.'],
+    source: 'make', module: null, replacesGeneral: true,
+  });
+  assert.equal(codeInfo('C1402', rich, '7B0').source, 'guide');
+  assert.equal(codeInfo('C1402', rich, '7B0').replacesGeneral, false);
+  assert.equal(codeInfo('P0420', rich, '7DF').replacesGeneral, true);
+  assert.equal(codeInfo('constructor', rich, '7B0'), null);
+  assert.equal(codeInfo('__proto__', rich, '7B0'), null);
+  assert.equal(codeInfo('C1541', rich, 'constructor'), null);
+});
+
+test('checkCar validates moduleCodes and multi-meaning arrays', () => {
+  const valid = copy();
+  valid.moduleCodes = {
+    'ABS / stability': { C1541: 'Rear steering angle sensor fault.' },
+    'Power steering': { C1541: ['Signal fault A.', 'Signal fault B.'] },
+    Engine: { P1133: ['Meaning A.', 'Meaning B.'] },
+  };
+  valid.codes.B1655 = ['Right buckle switch fault.', 'Driver buckle switch fault.'];
+  assert.deepEqual(checkCar(valid, common), []);
+
+  const broken = [
+    [(c) => { c.moduleCodes = { UnknownMod: { C1541: 'Bad.' } }; }, /module "UnknownMod" is not listed/],
+    [(c) => { c.moduleCodes = { Engine: ['bad'] }; }, /needs a map of trouble codes/],
+    [(c) => { c.moduleCodes = { Engine: { X999: 'Bad.' } }; }, /"X999" in "Engine"/],
+    [(c) => { c.moduleCodes = { Engine: { P1133: ['Only one.'] } }; }, /"P1133" in "Engine"/],
+    [(c) => { c.moduleCodes = { Engine: { P1133: ['Dup.', 'Dup.'] } }; }, /"P1133" in "Engine"/],
+    [(c) => { c.codes.B1800 = '   '; }, /"B1800" needs to be/],
+    [(c) => { c.codes.B1800 = ['Only one.']; }, /"B1800" needs to be/],
+    [(c) => { c.moduleCodes = { 'ABS / stability': { C1401: 'Duplicate.' } }; }, /C1401 already has its meaning in a guide/],
+    [(c) => { c.moduleCodes = { Airbag: { B1800: 'Duplicate.' } }; }, /B1800 is already in codes/],
+    [(c) => { c.moduleCodes = { 784: { B1001: 'Alias.' } }; }, /module "784" is not listed/],
+    [(c) => { c.moduleCodes = { 'Airbag, second address': { B1001: 'Alias.' } }; }, /module "Airbag, second address" is not listed/],
+    [(c) => { c.codes.P0420 = 'Shadows common guide.'; }, /P0420 already has its meaning in a guide/],
+    [(c) => { c.moduleCodes = { Engine: { P0420: 'Shadows common guide.' } }; }, /P0420 already has its meaning in a guide/],
+    [(c) => { c.guides[0].replacesGeneral = 'yes'; }, /replacesGeneral must be true or false/],
+    [(c) => { c.guides[0].codes.C1401.replacesGeneral = 1; }, /C1401: replacesGeneral must be true or false/],
+  ];
+  for (const [change, expected] of broken) {
+    const car = copy();
+    change(car);
+    assert.match(checkCar(car, common).join('\n'), expected);
+  }
 });
